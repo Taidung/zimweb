@@ -35,6 +35,7 @@ build/
 
 # Local runtime & CLI temp artifacts
 data/*.sqlite3
+data/*.sqlite3-*
 .agent/harness/logs/
 supabase/.temp/
 

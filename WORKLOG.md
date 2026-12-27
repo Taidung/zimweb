@@ -12,7 +12,7 @@
 - **WP-2 (Student Portal & 4-Skill AI Learning Center):** Created `services/ai_knowledge/practice_studio_service.py`, `frontend/src/components/ListeningPracticeStudio.tsx`, and `frontend/src/components/ReadingPracticeStudio.tsx`; added `zim:open-portal-agent` triggers and Task 1 tables to `WritingPracticeStudio.tsx` & `SpeakingPracticeStudio.tsx`; upgraded `portal/student/page.tsx` & `data-service.ts` with AI Personalized Study Focus, safe `resource_refs`/`StudentSkillProgressGrid` rendering, dynamic 5-level roadmap, mistake resolution `PATCH`, inline IELTS goal editing, and real seat/waitlist transfer (removing `StudentHybridClassPicker` and `"ZIM Masterclass (pg. 14)"`).
 - **WP-3 (Teacher Portal & Strict Cohort RBAC):** Purged hardcoded mock rosters, fake quadrants, and fake-success `catch` blocks from `portal/teacher/page.tsx`; enforced `fetchTeacherClassesData` cohort scoping, honorific formatting (`Thầy`/`Cô`), official IELTS `4.0–9.0` grading (`submitTeacherOfficialGrade`), `EXCUSED` attendance, and `<TeacherQuadrantSummary />`; tightened `_enforce_teacher_cohort_scope` (`app.py`), `_hydrate_admin_ops_snapshot` teacher counting, `submit_post_lesson_quiz` citation contract, and `permission_policy.py` (`MEM_CLASSES`/`MEM_ENROLLMENTS` lookup while preserving 403 cross-cohort isolation).
 - **WP-4 & WP-5 (Admin Portal Hardening & Regression Tests):** Fixed Optimization Engine schema mapping, Class/Student detail modals, Question Bank mutations, real `AdminManualSchedulePanel.tsx` transfer, `PAID`-gated activation code issuance, sandboxed `<iframe sandbox="">` email preview, `<ModalDialog>` reconciliation, and live `fetchAdminOperationsSummary()` telemetry (`61/61 RLS`); added `tests/test_multi_role_qa_remediation.py` and `frontend/src/__tests__/qaRemediation.test.tsx`.
-- **Verification & Cloud Handover (`VERIFIED`):** Full non-live pytest **`445/445`** (`304.92s`, `13` `-m "live"` excluded), `ruff` (`0`), Vitest **`52/52` (15 files)**, `tsc --noEmit` (`0`), `eslint` (`0` errors, `57` warnings), `next build` (`22/22` routes), restarted FastAPI `:8000` `/healthz` (`HEALTHY`), Playwright E2E **`7/7`**, `gitleaks protect --staged` (`0` leaks), pushed V5.6 commit `78fe2ed` to `origin/main` (Render `zimweb-us` auto-deployed), deployed Vercel Preview `https://zimweb-fh408eoyl-nguyenxuanquang230504-2304.vercel.app` (`dpl_FdRBj84MB88QB3jDwUrr2SGiCHmP`), and passed **Live Cloud Smoke Test** (`all_passed: true`: 10/10 Preview routes `200`, `X-ZIM-Gateway-Mode: proxy`, `401` RBAC, Guest AI `200`, Student Listening/Reading `200`, Teacher Cohort A isolated `200`, Admin `61/61 RLS` `200`). Finalized [`HANDOVER_REPORT.md`](file:///D:/quang_nguyen_ptit/zimwweb/HANDOVER_REPORT.md).
+- **Verification & Cloud Handover (`VERIFIED`):** Full non-live pytest **`445/445`** (`304.92s`, `13` `-m "live"` excluded), `ruff` (`0`), Vitest **`52/52` (15 files)**, `tsc --noEmit` (`0`), `eslint` (`0` errors, `57` warnings), `next build` (`22/22` routes), restarted FastAPI `:8000` `/healthz` (`HEALTHY`), Playwright E2E **`7/7`**, `gitleaks protect --staged` (`0` leaks), pushed V5.6 commit `78fe2ed` to `origin/main` (Render `zimweb-us` auto-deployed), deployed Vercel Preview `<vercel-cu>` (`dpl_FdRBj84MB88QB3jDwUrr2SGiCHmP`), and passed **Live Cloud Smoke Test** (`all_passed: true`: 10/10 Preview routes `200`, `X-ZIM-Gateway-Mode: proxy`, `401` RBAC, Guest AI `200`, Student Listening/Reading `200`, Teacher Cohort A isolated `200`, Admin `61/61 RLS` `200`). Finalized [`HANDOVER_REPORT.md`](file:///D:/quang_nguyen_ptit/zimwweb/HANDOVER_REPORT.md).
 
 ## 2026-12-02 — Universal Verified Email Registration, Confirmation & Real Student Lifecycle (`VERIFIED`)
 - **Universal Email Support:** Generalized `GET /api/v1/student/activation/status` (`app.py`) from `@gmail.com`-only to any verified email (`source: "verified_email_default"`), updated `AuthContext.tsx` `emailRedirectTo` to `/auth/callback` with idempotent `register-sync`, updated `StudentActivationGate.tsx` copy, and added `NR-28`. Verified `44/44` pytest and `44/44` Vitest.
@@ -25,7 +25,7 @@
 - **Latency & Guard Optimization:** Added fast-path injection/override/fabrication guard before Supabase hydration and `ThreadPoolExecutor` + 60s TTL cache in `app.py`; replaced deprecated `gemini-2.5-flash` defaults with `gemini-3.5-flash-lite` / `policy_guard`; added `NR-24`..`NR-26`. Verified **190/190** pytest, `tsc` (`0`), **44/44** Vitest.
 
 ## 2026-12-02 — Render Oregon Migration & Live Gemini `used_llm=True` Recovery (`VERIFIED`)
-- **Root Cause & Fix:** Created `zimweb-us` (`srv-dc7u66uc6qcc73dllf9g`, `https://zimweb-us.onrender.com`) on Render Free in `region: oregon` mirroring all 13 env vars, updated `render.yaml` (`region: oregon`), updated Vercel Preview `BACKEND_API_URL` / `NEXT_PUBLIC_API_URL` (`--force`), and deployed Preview `dpl_LGeUECh1Y7YteKTdq4aAvokWcoDj` (`https://zimweb-9xp5jo7rf-nguyenxuanquang230504-2304.vercel.app`).
+- **Root Cause & Fix:** Created `zimweb-us` (`srv-dc7u66uc6qcc73dllf9g`, `https://zimweb-us.onrender.com`) on Render Free in `region: oregon` mirroring all 13 env vars, updated `render.yaml` (`region: oregon`), updated Vercel Preview `BACKEND_API_URL` / `NEXT_PUBLIC_API_URL` (`--force`), and deployed Preview `dpl_LGeUECh1Y7YteKTdq4aAvokWcoDj` (`<vercel-cu>`).
 - **Live Cloud Verification:** `used_llm=True` (`gemini-3.5-flash-lite`) restored across `admission_agent`, `ielts_tutor_agent` (`cites=3`, `Pronunciation: NOT_ASSESSED`), and `/api/v1/tutor/chat` (`200`).
 
 ## 2026-12-02 — Render `/api/v1/tutor/*` HTTP 500 Fix, Live Gemini Recovery & Tutor Service Hardening (`VERIFIED`)
@@ -48,7 +48,7 @@
 
 ## 2026-11-27 — Mission 124.2: Render Live Backend Acceptance & Vercel Preview Integration (`TSK-124.2` — `VERIFIED / PASS`)
 - **Render Free FastAPI (`https://zimweb-oww3.onrender.com`, `6064be1`):** Verified `/healthz` (`200`, `223ms`, `384d` ONNX), `/readyz` (`200`, `190ms`, `database_connected: true`, `rag_ready: true`), `/docs` (`200`), `/api/v1/admin/students` (`401`), `/api/v1/agents/registry` (`200`, `3` guest agents).
-- **Vercel Preview Integration (`dpl_HU7CsD8fdi51QSE2sTw8f2myFWE5`):** Set `BACKEND_API_URL` & `NEXT_PUBLIC_API_URL` on `preview` only and redeployed `https://zimweb-7c1yxdr92-nguyenxuanquang230504-2304.vercel.app` (`READY`).
+- **Vercel Preview Integration (`dpl_HU7CsD8fdi51QSE2sTw8f2myFWE5`):** Set `BACKEND_API_URL` & `NEXT_PUBLIC_API_URL` on `preview` only and redeployed `<vercel-cu>` (`READY`).
 - **End-to-End Proxy Verified:** All `7/7` pages returned `200`; all API calls returned `X-ZIM-Gateway-Mode: proxy` (catalog `6` courses, unauth admin `401`, EN IELTS RAG `cited_sources: 2` / `retrieved_facts: 2`, VI Course `cited_sources: 2`). Report: [`reports/MISSION_124_2_CLOUD_INTEGRATION_REPORT.md`](file:///D:/quang_nguyen_ptit/zimwweb/reports/MISSION_124_2_CLOUD_INTEGRATION_REPORT.md). 0 VND, 0 Production deploys.
 
 ## 2026-11-27 — Mission 124.1: Render Docker Build Failure & ChromaDB Remediation (`TSK-124.1`)
@@ -59,7 +59,7 @@
 ## 2026-11-27 — Master Engineering Mission 124: Cloud Preview Deployment & Full-System Integration (`TSK-124` — `PARTIAL / BLOCKED` on Render Auth)
 - **Phase A (Git Push — `PASS`):** `gitleaks` `0` leaks on 51 commits; pushed `ae7ee36..cf3cf70` (9 commits) cleanly to `origin/main`.
 - **Phase B (Render Free FastAPI — `BLOCKED`):** No Render CLI or `RENDER_API_KEY` on host; documented 2-step PO Blueprint deploy from `render.yaml`.
-- **Phase C (Vercel Preview — `PASS`):** Deployed `dpl_Gwe1SPbNvekNLYyHd3QeoE7123AR` (`https://zimweb-zvxe1jct3-nguyenxuanquang230504-2304.vercel.app`, `READY`, Preview only); `9/9` live HTTP probes returned `200`.
+- **Phase C (Vercel Preview — `PASS`):** Deployed `dpl_Gwe1SPbNvekNLYyHd3QeoE7123AR` (`<vercel-cu>`, `READY`, Preview only); `9/9` live HTTP probes returned `200`.
 - **Phase D (Controlled Supabase Test — `PASS`):** Created, verified, and cleanly rolled back isolated `ZIM-TSK124-AFAD80F4` (`c8c79e59-98e1-4504-adb0-f64a60e83bec`); live classes (`8`, `8`, `2`) untouched. Authored all 6 `reports/MISSION_124_*.md` reports. 0 VND, 0 Production deploys.
 
 ## 2026-11-27 — Master Engineering Mission 123: Zero-Cost Cloud Deployment Architecture & Runtime Readiness (`TSK-123`)
@@ -139,15 +139,15 @@
 - **Full Regression & Pre-Release Gate (`PARTIALLY VERIFIED`):** Frontend `tsc` `0`, `eslint` `0` errors, Vitest `22/22`, `next build` `20/20`, Playwright `5/5`, `gitleaks` `0` leaks, Mission 114 pytest `11/11`; full backend `pytest tests/ -q` returned **`238 passed, 10 failed`** (7 legacy tests targeting live `8/8` full `IELTS-5565-A`, 2 `AWAITING_PAYMENT` vs `PENDING` default status tests, 1 tie-breaker). Authored [`reports/MISSION_114_1_FINAL_ACCEPTANCE_REPORT.md`](file:///D:/quang_nguyen_ptit/zimwweb/reports/MISSION_114_1_FINAL_ACCEPTANCE_REPORT.md). Zero commits/pushes/deployments executed.
 
 ## 2026-11-26 — Master Mission 114: Academic Business Logic Reengineering, AI Recommendation Engine, Admin CRUD, Class Management & Email Payment Workflow (`TSK-114`)
-- **Canonical 4-Skill Class Reconciliation & Concurrency (`VERIFIED`):** Reconciled `IELTS-5565-A` (`8/8`, `MON/WED/FRI`), `IELTS-5565-B` (`8/8`, `TUE/THU/SUN`), and `IELTS-DEMO-QA` (`2/8`, `TUE/THU/SAT`) under canonical course `caaaaaaa-5565-4444-8888-556555655565` in Supabase Cloud (`nyljdgkmmfuthfioyscx`), all teaching 4 skills (`Listening`, `Reading`, `Writing`, `Speaking`). Fixed uppercase `ENROLLED` status filter, added `CLASS_ENROLLMENT_LOCK` (10-thread concurrency test: 8 winners, 2 rejected), duplicate same-course section guard, teacher schedule conflict check, and audited transfers.
+- **Canonical 4-Skill Class Reconciliation & Concurrency (`VERIFIED`):** Reconciled `IELTS-5565-A` (`8/8`, `MON/WED/FRI`), `IELTS-5565-B` (`8/8`, `TUE/THU/SUN`), and `IELTS-DEMO-QA` (`2/8`, `TUE/THU/SAT`) under canonical course `caaaaaaa-5565-4444-8888-556555655565` in Supabase Cloud (`<supabase-cu>`), all teaching 4 skills (`Listening`, `Reading`, `Writing`, `Speaking`). Fixed uppercase `ENROLLED` status filter, added `CLASS_ENROLLMENT_LOCK` (10-thread concurrency test: 8 winners, 2 rejected), duplicate same-course section guard, teacher schedule conflict check, and audited transfers.
 - **Progress Intelligence, Actionable AI Recommendations & Terminology (`VERIFIED`):** Implemented [`academic_intelligence_engine.py`](file:///D:/quang_nguyen_ptit/zimwweb/services/ai_knowledge/academic_intelligence_engine.py) (9-field provenance-tagged Student Progress Profile, 13-field Actionable AI Recommendation lifecycle `PROPOSED -> APPROVED -> IN_PROGRESS -> COMPLETED`, ZIM-12 Teacher Class Intelligence), enforced Speaking `Pronunciation = "NOT_ASSESSED"` across backend/gateway/UI, and replaced 100% of legacy informal fragment slang with `"Câu chưa hoàn chỉnh (Sentence Fragment)"` (`0` occurrences remaining).
-- **Admin CRUD, Student UI Cleanup, Payment Simulation & Authorized Test Email (`VERIFIED`):** Removed `"Đơn Hàng & Thanh Toán"` from Student sidebar (kept order/enrollment status inside `Hồ sơ cá nhân`), wired Admin full CRUD (Classes/Roster/Courses/Teachers/AI Recs) + `PAYMENT_MODE=simulation` (`Sim PAID`/`PAYMENT_FAILED`/`EXPIRED` badged `SIMULATED`), implemented [`email_notification_service.py`](file:///D:/quang_nguyen_ptit/zimwweb/services/ai_knowledge/email_notification_service.py) for 8 events + Outbox, and dispatched the single authorized test email to `quangdz230504@gmail.com` (`SENT` via `SUPABASE_AUTH_CUSTOM_GMAIL_SMTP_SIGNUP`, `id: c1bf97e7-d19c-4d9f-a7a1-38c825c99ac5`).
+- **Admin CRUD, Student UI Cleanup, Payment Simulation & Authorized Test Email (`VERIFIED`):** Removed `"Đơn Hàng & Thanh Toán"` from Student sidebar (kept order/enrollment status inside `Hồ sơ cá nhân`), wired Admin full CRUD (Classes/Roster/Courses/Teachers/AI Recs) + `PAYMENT_MODE=simulation` (`Sim PAID`/`PAYMENT_FAILED`/`EXPIRED` badged `SIMULATED`), implemented [`email_notification_service.py`](file:///D:/quang_nguyen_ptit/zimwweb/services/ai_knowledge/email_notification_service.py) for 8 events + Outbox, and dispatched the single authorized test email to `<email-cu>` (`SENT` via `SUPABASE_AUTH_CUSTOM_GMAIL_SMTP_SIGNUP`, `id: c1bf97e7-d19c-4d9f-a7a1-38c825c99ac5`).
 - **Verification & Evidence (`VERIFIED`):** `tests/test_mission_114_business_reengineering.py` **11/11 PASSED**, `tsc --noEmit` `0`, `eslint .` `0` errors, Vitest **22/22**, `next build` **20/20**, Playwright **5/5 PASSED** (`portals.spec.ts` + `mission-114-reengineering.spec.ts`, 5 before + 10 after screenshots in `reports/mission-114-reengineering/`), `gitleaks` **0 leaks**. Authored [`reports/MISSION_114_BUSINESS_REENGINEERING_FINAL_REPORT.md`](file:///D:/quang_nguyen_ptit/zimwweb/reports/MISSION_114_BUSINESS_REENGINEERING_FINAL_REPORT.md) (uncommitted awaiting PO approval).
 
 ## 2026-11-26 — Mission 114: GitHub Release, Vercel Preview Deployment & Role-Based Test Account Handover (`TSK-113`)
-- **8 Approved Commits & GitHub Push (`VERIFIED`):** Created all 8 Mission 113 dependency-ordered commits (`dbd361ed` -> `e8a4dc08` -> `22266685` -> `4483d904` -> `9bed1881` -> `bf9e9c3c` -> `7310a6f4` -> `cac1c726`, each verified via `gitleaks git --staged` with `0` leaks) and pushed to private `origin/main` (`https://github.com/nguyenxuanquang230504-design/zimweb`).
+- **8 Approved Commits & GitHub Push (`VERIFIED`):** Created all 8 Mission 113 dependency-ordered commits (`dbd361ed` -> `e8a4dc08` -> `22266685` -> `4483d904` -> `9bed1881` -> `bf9e9c3c` -> `7310a6f4` -> `cac1c726`, each verified via `gitleaks git --staged` with `0` leaks) and pushed to private `origin/main` (`https://github.com/<repo-cu>`).
 - **Dedicated 4-Account Provisioning & Preview Isolation Hardening (`VERIFIED`):** Provisioned isolated fictional QA identities (`demo.student.a@zimweb.vn` in `IELTS-DEMO-QA`, `demo.student.b@zimweb.vn` in `IELTS-5565-B`, `demo.teacher@zimweb.vn` owning `IELTS-DEMO-QA` only, `demo.admin@zimweb.vn`) with server-side `public.user_roles` and verified live PostgreSQL RLS isolation + public `sign_up` email-confirmation gate. Hardened `/portal/student`, `/portal/teacher`, `data-service.ts`, and `route.ts` (`a02c9f0e`, `4b9c751c`, `e7fc0858`) so Student/Teacher portals and Edge Gateway resolve `public.user_roles` with `Bearer` JWT and enforce strict cohort boundaries on Vercel Preview.
-- **Vercel Preview Deployment & Live 5-Role Browser Acceptance (`VERIFIED`):** Deployed `https://zimweb-lbi1py70l-nguyenxuanquang230504-2304.vercel.app` (`dpl_3GynBQ6T5Ltm1TUdgCrz3Aafmaev`, `READY`, `target: preview`, `0 VND`) and executed live Chromium acceptance across Guest (`Light`/`Dark`, `1440px`/`390px`, `/courses`, `WELCOME10`, `"tham khảo giá"`, `/placement`), Student A, Student B, Teacher, and Admin (`0` console errors, `0` 5xx responses). Authored [`reports/MISSION_114_DEPLOYMENT_AND_TEST_ACCOUNT_HANDOVER.md`](file:///D:/quang_nguyen_ptit/zimwweb/reports/MISSION_114_DEPLOYMENT_AND_TEST_ACCOUNT_HANDOVER.md) with zero stored passwords.
+- **Vercel Preview Deployment & Live 5-Role Browser Acceptance (`VERIFIED`):** Deployed `<vercel-cu>` (`dpl_3GynBQ6T5Ltm1TUdgCrz3Aafmaev`, `READY`, `target: preview`, `0 VND`) and executed live Chromium acceptance across Guest (`Light`/`Dark`, `1440px`/`390px`, `/courses`, `WELCOME10`, `"tham khảo giá"`, `/placement`), Student A, Student B, Teacher, and Admin (`0` console errors, `0` 5xx responses). Authored [`reports/MISSION_114_DEPLOYMENT_AND_TEST_ACCOUNT_HANDOVER.md`](file:///D:/quang_nguyen_ptit/zimwweb/reports/MISSION_114_DEPLOYMENT_AND_TEST_ACCOUNT_HANDOVER.md) with zero stored passwords.
 
 ## 2026-11-26 — Mission 113: Pre-Commit Engineering Review, Changeset Isolation & Git Handover (`TSK-112`)
 - **Baseline, Diff & `.gitignore` Audit (`VERIFIED`):** Confirmed `main` @ `34fed1f3dcc0ac5edbe39afe730a33a03e181e11`, `git diff --cached` empty (`0` staged), `45` modified files + `19` untracked entries (`62` Mission 111/112/112.1/113 files proposed for commit; `2` `supabase/.temp/` CLI files + `.env*` + gitignored `reports/` & `data/chroma/` preserved and excluded).
@@ -155,7 +155,7 @@
 - **Deliverable:** Authored [`reports/MISSION_113_PRE_COMMIT_REVIEW.md`](file:///D:/quang_nguyen_ptit/zimwweb/reports/MISSION_113_PRE_COMMIT_REVIEW.md) with complete `64`-entry `A–I` classification and **8 AST-dependency-ordered commit groups** + exact PowerShell staging commands (`READY FOR PRODUCT OWNER APPROVAL`).
 
 ## 2026-11-26 — Mission 112.1: Independent Multi-Agent Acceptance, RBAC Security & Data Integrity Audit (`TSK-111`)
-- **Independent Live Catalog, RLS & Knowledge Audit (`VERIFIED`):** Queried live Supabase PostgreSQL (`nyljdgkmmfuthfioyscx`) across all 6 canonical courses (`3.49M`–`13.49M` VND Hybrid, exact `50%` AI Self-Study, `8–16` weeks, `voucher_eligible=true`), verified `0` rows returned to anonymous publishable key across `student_learning_profiles`, `student_lesson_progress`, `submissions`, `course_orders`, `audit_logs`, and `vouchers`, and verified all 15 knowledge sources (`6` PDFs + `4` curated packs + `5` live DB source groups) via `knowledge_registry.audit_sources_integrity()`.
+- **Independent Live Catalog, RLS & Knowledge Audit (`VERIFIED`):** Queried live Supabase PostgreSQL (`<supabase-cu>`) across all 6 canonical courses (`3.49M`–`13.49M` VND Hybrid, exact `50%` AI Self-Study, `8–16` weeks, `voucher_eligible=true`), verified `0` rows returned to anonymous publishable key across `student_learning_profiles`, `student_lesson_progress`, `submissions`, `course_orders`, `audit_logs`, and `vouchers`, and verified all 15 knowledge sources (`6` PDFs + `4` curated packs + `5` live DB source groups) via `knowledge_registry.audit_sources_integrity()`.
 - **6 Reproducible Defects Remediated (`DEF-112.1-01`..`06`):**
   1. `DEF-112.1-01` (`auth_service.py`, `route.ts`): Blocked forged `Bearer` fallback to `X-User-Id` (`HTTP 401`), restricted `X-User-*` headers to in-process `testclient` (`ALLOW_DEV_AUTH_HEADERS` off by default), locked `SEED_USERS` roles against header escalation, and stripped incoming `x-user-*` headers at Next.js Gateway.
   2. `DEF-112.1-02` (`business_operations_service.py`, `skill_registry.py`, `agent_core.py`, `route.ts`): Removed silent `8,490,000` fallback on corrupted/missing DB prices; enforced `validate_course_pricing_integrity()` returning `ABSTAINED` with `0` invented VND figures.
@@ -192,7 +192,7 @@
 - **Fixes Applied:**
   - `frontend/src/components/AIConsultationModal.tsx`: Preserved user's typed query in `catch` when API errors occur (`setInput((prev) => (prev.trim() ? prev : query))`), plus regression assertion in `frontend/e2e/ai-assistant-and-hero.spec.ts`.
   - `frontend/src/app/courses/[slug]/page.tsx`: Upgraded `text-slate-500` -> `text-slate-700`, `text-emerald-600` -> `text-emerald-700`, `text-rose-600` -> `text-rose-700`, and unified `"Giảng viên + AI"` to resolve 5 Light Mode WCAG 2AA `color-contrast` nodes.
-- **Verification (Quota-Efficient):** `tsc --noEmit` (Exit 0), `vitest run` (`19/19` passed in `4.71s`), `next build` (`20/20` routes), Vercel Preview `https://zimweb-470tc4xdz-nguyenxuanquang230504-2304.vercel.app` (`dpl_8CwYnMmUWzk14ohyCmC1R8vJrGNc`, `READY`), targeted Playwright (`42 passed, 14 viewport-skipped, 0 failed` in `20.1s`), Light Mode `axe-core` on `/courses/ielts-upper-intermediate-65` (`0` critical/serious violations), and `gitleaks` (`26` commits, `0` leaks).
+- **Verification (Quota-Efficient):** `tsc --noEmit` (Exit 0), `vitest run` (`19/19` passed in `4.71s`), `next build` (`20/20` routes), Vercel Preview `<vercel-cu>` (`dpl_8CwYnMmUWzk14ohyCmC1R8vJrGNc`, `READY`), targeted Playwright (`42 passed, 14 viewport-skipped, 0 failed` in `20.1s`), Light Mode `axe-core` on `/courses/ielts-upper-intermediate-65` (`0` critical/serious violations), and `gitleaks` (`26` commits, `0` leaks).
 
 ## 2026-11-25 — Mission 15: Anti-AI-Generic Editorial Visual Redesign (`TSK-105`)
 - **Editorial Redesign (`Hero.tsx`, `CourseIntro.tsx`, `HybridMethodology.tsx`):** Removed AI-architecture opening (`Human Approval Gate` / `AI Chẩn đoán 24/7`), replaced abstract SaaS hero card with real live product screenshot (`/screenshots/placement-preview.png`) + 3 learner problem-solution pairs, and synced `CourseIntro.tsx` fallback catalog 100% with authoritative Supabase `courses` (`0-3.0` 8w, `3.0-3.5` 10w, `4.0-4.5` 12w, `5.0-5.5` 12w, `6.0-6.5` 14w, `6.5-7.0` 16w).
@@ -204,13 +204,13 @@
 - **Verification (`dpl_CWAz2xfJdZgeq2jvxRkq4i6VmnCS`):** `tsc --noEmit` Exit `0`, Vitest **19/19**, `next build` **20/20**, Playwright+axe **46 passed, 18 viewport-skipped, 0 failed** (`28.0s`), Lighthouse CI (`/` `84/93/96/60`, `/courses` `83/98/96/60`), Live Visual QA `f70b3bda` **PASS**, `gitleaks` **0 leaks** across 24 commits.
 
 ## 2026-11-25 — Mission 13: Release Integrity, Regression Stability & Pilot Readiness (`TSK-101`)
-- **Release & Commit Parity:** Verified `dpl_Ev1FruGaJxuLwfju5r1Qas6BBZc4` (`https://zimweb-pdipmf880-nguyenxuanquang230504-2304.vercel.app`, `READY`) matches intended release code (`0` code diffs between `09d07db` and `e6b2009`).
+- **Release & Commit Parity:** Verified `dpl_Ev1FruGaJxuLwfju5r1Qas6BBZc4` (`<vercel-cu>`, `READY`) matches intended release code (`0` code diffs between `09d07db` and `e6b2009`).
 - **Full Regression Stability:** Diagnosed prior `test_13_tutor_chat_grounded_response` stochastic citation variance and confirmed **219 passed, 0 failed, 0 skipped** in `274.94s` (`python -m pytest tests/ -q`, Exit `0`).
 - **Skip & Security Audits:** Classified all 18 Playwright skips (`VIEWPORT_NOT_APPLICABLE`, `0` unjustified skips); confirmed `335` `audit_logs` rows, private Storage policies, zero student `course_orders` `UPDATE` policy, and `0` gitleaks across 21 commits. Declared **`RELEASE CANDIDATE VERIFIED`** (Controlled Pilot only).
 
 ## 2026-11-25 — Autonomous Sprint Consolidation: Part 4 AI Tutor & Part 6 Security Audit (`TSK-100`)
 - **Part 4 AI Tutor & Personalization:** Verified `tests/test_mission_09_educational_intelligence.py`..`test_mission_12_teacher_ai_separation.py` (**34 passed, 0 failed** in `27.75s`) and `tutor_service.py` strict `pronunciation="NOT_ASSESSED"` without audio.
-- **Part 6 Security & Payment Safeguards:** Verified live Supabase Cloud `nyljdgkmmfuthfioyscx` RLS enabled on `course_orders`, `vouchers`, `profiles`, `student_learning_profiles`, `class_members`, `submissions`; confirmed 3 private storage buckets (`lesson-resources`, `speaking-audio`, `student-submissions`) and `course_orders` has no student `UPDATE` policy.
+- **Part 6 Security & Payment Safeguards:** Verified live Supabase Cloud `<supabase-cu>` RLS enabled on `course_orders`, `vouchers`, `profiles`, `student_learning_profiles`, `class_members`, `submissions`; confirmed 3 private storage buckets (`lesson-resources`, `speaking-audio`, `student-submissions`) and `course_orders` has no student `UPDATE` policy.
 - **Deliverables:** Created `AUTONOMOUS_5H_FINAL_REPORT.md`, `AI_TUTOR_QUALITY_REPORT.md`, `PREVIEW_RELEASE_REPORT.md`.
 
 ## 2026-11-25 — Mission 12: AI Consultation Course Discovery & Chat UX Repair (`TSK-099`)
@@ -221,10 +221,10 @@
 ## 2026-11-25 — Mission 11: Multi-Role User Simulation & Self-Healing QA (`TSK-098`)
 - **Cycle 1–2 (6-Persona Browser Simulation & Review):** Simulated Guest, Student, Teacher, Admin, Adversarial QA, and UX Reviewer on live Preview; surfaced 10 actionable code/UX defects (`DEF-01`..`DEF-10`) and 3 zero-cost/asset blockers (`ENV-01`..`ENV-03`).
 - **Cycle 3 (Autonomous Self-Healing Fixes):** Refactored `AuthGuard` component boundaries in `student/teacher/admin/page.tsx` (`0/29` pre-auth queries), removed `profiles.role` & `courses.code` schema mismatches in `data-service.ts`, isolated Teacher A to `Lớp A` + connected `globalSearch`, added `AbortController` + sequence guard in `courses/[slug]/page.tsx`, hardened `/placement` email & `<script>`/empty scoring (`0`), fixed AI modal wrap/chips, mobile CTA overlap, `/auth/register` legal modals, and added branded `not-found.tsx`.
-- **Cycle 4–6 (Preview Redeploy & Verification):** Verified on `https://zimweb-r59bpou3h-nguyenxuanquang230504-2304.vercel.app` (`dpl_YFHSDx1Hj2oqWDq6xTPezFdYHB6p`) with `6/6` browser retest groups passing, `45 passed, 17 viewport-skipped, 0 failed` Playwright+axe (`27.8s`), `214/214` pytest (`146.91s`), `19/19` Vitest, `20/20` `next build`, and `0` gitleaks secrets.
+- **Cycle 4–6 (Preview Redeploy & Verification):** Verified on `<vercel-cu>` (`dpl_YFHSDx1Hj2oqWDq6xTPezFdYHB6p`) with `6/6` browser retest groups passing, `45 passed, 17 viewport-skipped, 0 failed` Playwright+axe (`27.8s`), `214/214` pytest (`146.91s`), `19/19` Vitest, `20/20` `next build`, and `0` gitleaks secrets.
 
 ## 2026-11-25 — Mission 10: Complete Product End-to-End User Journey (`TSK-097`)
-- **Commit Parity & Preview Verification:** Verified `git diff 7c01c15..HEAD --stat -- frontend/src/` is empty (`frontend/src/` on live Preview `https://zimweb-ge3i5vrzk-nguyenxuanquang230504-2304.vercel.app`, `dpl_Ak9d7zr7D56HhcpZqyohMMUnf8vL`, matches `HEAD`).
+- **Commit Parity & Preview Verification:** Verified `git diff 7c01c15..HEAD --stat -- frontend/src/` is empty (`frontend/src/` on live Preview `<vercel-cu>`, `dpl_Ak9d7zr7D56HhcpZqyohMMUnf8vL`, matches `HEAD`).
 - **Expanded Authenticated E2E (`frontend/e2e/portals.spec.ts`):** Added explicit Student/Teacher/Admin portal `403 Forbidden` isolation checks, Teacher ZIM-12 separation check, Admin QR/SMTP tabs check, and `/courses` -> `/courses/[slug]` `WELCOME10` 10% voucher display check.
 - **Full Verification:**
   - `npx playwright test e2e/portals.spec.ts e2e/smoke.spec.ts e2e/ai-assistant-and-hero.spec.ts --reporter=list`: **45 passed, 17 viewport-skipped, 0 failed** in `30.2s`.
@@ -254,7 +254,7 @@
 
 ## 2026-11-25 — ZIM MASTER MISSION 07: Zero-Cost Architecture Optimization & Free-Tier Engineering (`TSK-093`)
 - **Target State Achieved:** **`ZERO-COST ARCHITECTURE — VERIFIED DEVELOPMENT & CONTROLLED PILOT`** (`0 VND / month`).
-- **Cost & Quota Audit (`VERIFIED`):** Supabase Free (`nyljdgkmmfuthfioyscx`, `41 MB` DB, `6` storage objects, `61/61` RLS); Vercel Hobby (`nguyenxuanquang230504-2304`, non-commercial Preview only); local FastAPI + ONNX `all-MiniLM-L6-v2` (384d, `1,061` chunks); Gmail SMTP (`TSK-087`).
+- **Cost & Quota Audit (`VERIFIED`):** Supabase Free (`<supabase-cu>`, `41 MB` DB, `6` storage objects, `61/61` RLS); Vercel Hobby (`<tai-khoan-cu>`, non-commercial Preview only); local FastAPI + ONNX `all-MiniLM-L6-v2` (384d, `1,061` chunks); Gmail SMTP (`TSK-087`).
 - **Optimizations Implemented:** Created [`free_tier_guard.py`](file:///D:/quang_nguyen_ptit/zimwweb/services/ai_knowledge/free_tier_guard.py) (`FREE_TIER_GENERATION_MODELS` allowlist, `12 RPM` sliding-window quota guard, `PublicConsultationCache` strictly for `user_context=None` only), integrated into [`consultation_service.py`](file:///D:/quang_nguyen_ptit/zimwweb/services/ai_knowledge/consultation_service.py) with explicit `QUOTA_EXCEEDED` / `RAG_FALLBACK` status, and verified via `tests/test_zero_cost_guard.py` (`20 / 20` targeted pytest passed in `16.15s`).
 - **Deliverables:** [`ZERO_COST_ARCHITECTURE.md`](file:///D:/quang_nguyen_ptit/zimwweb/ZERO_COST_ARCHITECTURE.md), [`FREE_TIER_QUOTA_MATRIX.md`](file:///D:/quang_nguyen_ptit/zimwweb/FREE_TIER_QUOTA_MATRIX.md), [`COST_RISK_REGISTER.md`](file:///D:/quang_nguyen_ptit/zimwweb/COST_RISK_REGISTER.md).
 
@@ -263,7 +263,7 @@
 ## 2026-11-25 — ZIM MASTER MISSION 06: Integration Audit, Security Advisors & Journey Gap Analysis (`TSK-092`)
 - **Audit Report:** Delivered [`docs/reports/ZIM_MASTER_MISSION_06_INTEGRATION_AUDIT.md`](file:///D:/quang_nguyen_ptit/zimwweb/docs/reports/ZIM_MASTER_MISSION_06_INTEGRATION_AUDIT.md).
 - **Key Findings:**
-  - Verified Preview [`https://zimweb-ge3i5vrzk-nguyenxuanquang230504-2304.vercel.app`](https://zimweb-ge3i5vrzk-nguyenxuanquang230504-2304.vercel.app) (`dpl_Ak9d7zr7D56HhcpZqyohMMUnf8vL`, `READY`).
+  - Verified Preview [`<vercel-cu>`](<vercel-cu>) (`dpl_Ak9d7zr7D56HhcpZqyohMMUnf8vL`, `READY`).
   - Documented FastAPI-vs-Next.js Preview architecture: `BACKEND_API_URL` is unset on Vercel Preview, so `/api/v1/*` executes Next.js `handleFallback()` rather than live FastAPI (`PARTIALLY VERIFIED` until FastAPI cloud URL is provisioned).
   - Inspected all 9 `SECURITY DEFINER` functions via `supabase_mcp:execute_sql` (`owner=postgres`, explicit `search_path`, `rag_eval_*` locked to `service_role`) and prepared Tier 3 remediation + rollback plans for the 4 `WARN` advisories.
   - Executed full backend regression: **206 / 206 `pytest` passed** (`142.30s`), `gitleaks git` (`0 leaks`), `trivy config Dockerfile` (`0 misconfigurations`).
@@ -272,20 +272,20 @@
 
 ## 2026-11-25 — ZIM UI Master Mission 05 & Addendum (Hero + AI Learning Assistant) (`TSK-091`)
 - **CLI + MCP Cross-Verification (`VERIFIED`):**
-  - **CLI Ecosystem:** `git 2.56.0` (`HEAD`: `8f240459b0d5dcd2a9b7a24691dd96b879116361`), `gh 2.105.0` (`nguyenxuanquang230504-design`), `vercel 66.6.0` (`nguyenxuanquang230504-2304`), `supabase 3.4.0`, `node v20.20.2`, `npm 10.8.2`, `python 3.13.2`, `uv 0.13.9`, `ruff 0.17.6`, `gitleaks 8.30.1`, `trivy 0.76.2`.
-  - **MCP (`supabase_mcp`):** `get_project` confirmed `nyljdgkmmfuthfioyscx` (`ACTIVE_HEALTHY`, PostgreSQL `17.12.0.000`); `execute_sql` confirmed `61/61` public tables with RLS enabled (`25` courses, `4` classes); `get_advisors (security)` reported `0` ERRORs and `4` WARN advisories (`extension_in_public`, `anon/authenticated_security_definer_function_executable`, `auth_leaked_password_protection`). Vercel MCP is not installed; Vercel CLI `66.6.0` is used as the sanctioned deployment/inspection channel.
-- **Latest Vercel Preview Deployed (`12:47+07`):** [`https://zimweb-ge3i5vrzk-nguyenxuanquang230504-2304.vercel.app`](https://zimweb-ge3i5vrzk-nguyenxuanquang230504-2304.vercel.app) (`dpl_Ak9d7zr7D56HhcpZqyohMMUnf8vL`, `READY`).
+  - **CLI Ecosystem:** `git 2.56.0` (`HEAD`: `8f240459b0d5dcd2a9b7a24691dd96b879116361`), `gh 2.105.0` (`<tai-khoan-cu>`), `vercel 66.6.0` (`<tai-khoan-cu>`), `supabase 3.4.0`, `node v20.20.2`, `npm 10.8.2`, `python 3.13.2`, `uv 0.13.9`, `ruff 0.17.6`, `gitleaks 8.30.1`, `trivy 0.76.2`.
+  - **MCP (`supabase_mcp`):** `get_project` confirmed `<supabase-cu>` (`ACTIVE_HEALTHY`, PostgreSQL `17.12.0.000`); `execute_sql` confirmed `61/61` public tables with RLS enabled (`25` courses, `4` classes); `get_advisors (security)` reported `0` ERRORs and `4` WARN advisories (`extension_in_public`, `anon/authenticated_security_definer_function_executable`, `auth_leaked_password_protection`). Vercel MCP is not installed; Vercel CLI `66.6.0` is used as the sanctioned deployment/inspection channel.
+- **Latest Vercel Preview Deployed (`12:47+07`):** [`<vercel-cu>`](<vercel-cu>) (`dpl_Ak9d7zr7D56HhcpZqyohMMUnf8vL`, `READY`).
 - **Addendum Scope:** Added 15s `AbortController` timeout in `api-client.ts`; enforced empty-input 400, domain boundary `ABSTAINED`, and English/Vietnamese IELTS responses with `cited_sources` in `/api/v1/[...path]/route.ts`; upgraded `AIConsultationModal.tsx` with status badge (`Sẵn sàng`, `Đang trả lời...`, `Đã phản hồi`, `Giới hạn tri thức`, `Lỗi kết nối`), suggested prompts, duplicate-send guard, retry button, and Light/Dark/390px polish; mounted `AIConsultationModal` on `/learning-method` (`bg-emerald-700`).
 - **Verification:** `tsc --noEmit` (exit 0), Vitest (`19/19`), `next build` (`20/20` routes), Playwright (`44 passed, 16 viewport-skipped, 0 failed` in `20.0s` across `ai-assistant-and-hero.spec.ts`, `portals.spec.ts`, `smoke.spec.ts`) with **0 critical and 0 serious** `axe-core` violations across all 8 audited routes. Updated [`docs/reports/ZIM_UI_NAVIGATION_LIGHT_MODE_MISSION_05.md`](file:///D:/quang_nguyen_ptit/zimwweb/docs/reports/ZIM_UI_NAVIGATION_LIGHT_MODE_MISSION_05.md).
 
 ---
 
 ## 2026-11-25 — ZIM-20+ PART 19 Final Operational Acceptance (`TSK-090`)
-- **Latest Vercel Preview Deployed (`12:23+07`):** [`https://zimweb-nw3w3cjmi-nguyenxuanquang230504-2304.vercel.app`](https://zimweb-nw3w3cjmi-nguyenxuanquang230504-2304.vercel.app) (`dpl_E5GqbgjanjgMb1H4WCrEydtQgRc2`, `READY`), verified after RBAC/UI/AI optimization:
+- **Latest Vercel Preview Deployed (`12:23+07`):** [`<vercel-cu>`](<vercel-cu>) (`dpl_E5GqbgjanjgMb1H4WCrEydtQgRc2`, `READY`), verified after RBAC/UI/AI optimization:
   - `GET /` (`HTTP 200`, `len=114961`), `GET /api/v1/catalog/courses` (`HTTP 200`, `len=7740`), `POST /api/v1/consultation/chat` (`HTTP 200`, `len=657`).
   - Playwright E2E (`e2e/portals.spec.ts` + `e2e/smoke.spec.ts` against Preview): **40 passed, 12 viewport-specific skipped, 0 failed** (`37.4s`), confirming sidebar role-switcher & tech badges hidden for Student, cross-role `403 Forbidden` on `/portal/teacher` and `/portal/admin`, Teacher/Admin portals, and zero `axe-core` critical violations.
-- **Previous Vercel Preview (`12:03+07`):** [`https://zimweb-gvaee6cey-nguyenxuanquang230504-2304.vercel.app`](https://zimweb-gvaee6cey-nguyenxuanquang230504-2304.vercel.app) (`dpl_APRU2STrVJMSxrWHSeiG1cKp74uH`, `READY`).
-- **Preview Connectivity (`https://zimweb-rnlt2ue2i-nguyenxuanquang230504-2304.vercel.app`):** Verified live `GET /api/v1/catalog/courses` (HTTP 200), `GET /api/v1/workflow-separation/status` (HTTP 200), and `POST /api/v1/consultation/chat` (HTTP 200).
+- **Previous Vercel Preview (`12:03+07`):** [`<vercel-cu>`](<vercel-cu>) (`dpl_APRU2STrVJMSxrWHSeiG1cKp74uH`, `READY`).
+- **Preview Connectivity (`<vercel-cu>`):** Verified live `GET /api/v1/catalog/courses` (HTTP 200), `GET /api/v1/workflow-separation/status` (HTTP 200), and `POST /api/v1/consultation/chat` (HTTP 200).
 - **Documentation Sync:** Updated `ISSUE-003` (resolved via Custom Gmail SMTP), `VERIFICATION_MATRIX.md`, `PROJECT_STATE.md`, `TASK_QUEUE.md`, and authored [`docs/reports/ZIM_20_PLUS_FINAL_OPERATIONAL_ACCEPTANCE.md`](file:///D:/quang_nguyen_ptit/zimwweb/docs/reports/ZIM_20_PLUS_FINAL_OPERATIONAL_ACCEPTANCE.md) (`READY FOR CONTROLLED PILOT`).
 
 ---
@@ -294,11 +294,11 @@
 - **Authenticated 3-Portal E2E & Payment Readiness Audit (`11:57+07` — `VERIFIED`):**
   - Confirmed `.env.local` & `frontend/.env.local` contain zero PayOS/SePay/Bank keys (`LIVE PAYMENT: BLOCKED`).
   - Replaced legacy `"Teacher Alex"` / `"Teacher Beatrice"` strings in `portal/teacher/page.tsx` and `portal/student/page.tsx` with `Thầy Trần Gia Huy` / `Cô Nguyễn Thu Trang`.
-  - Deployed `https://zimweb-rnlt2ue2i-nguyenxuanquang230504-2304.vercel.app` (`READY`) and passed **3 / 3 authenticated 3-portal Playwright E2E tests** (`e2e/portals.spec.ts`: Student + Orders tab + 403 Admin block, Teacher, Admin Reconciliation/Email tabs) + **37 / 37 public/axe-core E2E**.
+  - Deployed `<vercel-cu>` (`READY`) and passed **3 / 3 authenticated 3-portal Playwright E2E tests** (`e2e/portals.spec.ts`: Student + Orders tab + 403 Admin block, Teacher, Admin Reconciliation/Email tabs) + **37 / 37 public/axe-core E2E**.
 - **TSK-087 Re-Test (`11:42+07` — `DONE` / `VERIFIED`):** After PO fixed Gmail App Password & Username/Sender match, live `sign_up` succeeded (`session: False`, `email_confirmed_at: None`), Admin visibility confirmed (`email_verified: False`), 60s resend rate limit verified, and disposable test user deleted cleanly.
 - **TSK-089 (`DONE`):** Added `"Đơn Hàng & Thanh Toán"` tab in `/portal/student` wired to `GET /api/v1/student/orders` (loading, error/retry, empty state, status badges, and VietQR instructions).
 - **TSK-087 Re-Test (`11:38+07` — `BLOCKED`/`FAILED`):** Re-tested `sign_up` after Gmail App Password update; `supabase logs --service auth` pinpointed exact `gsmtp` error `535 5.7.8 Username and Password not accepted (BadCredentials)` (TLS connection succeeded; credentials rejected). Updated `ZIM_EMAIL_VERIFICATION_E2E_REPORT.md`.
-- **Toolchain Auth (`VERIFIED`):** `git 2.56.0`, `gh 2.105.0` (`nguyenxuanquang230504-design`), `supabase 3.4.0` (`nyljdgkmmfuthfioyscx` ACTIVE_HEALTHY), `vercel 66.6.0`.
+- **Toolchain Auth (`VERIFIED`):** `git 2.56.0`, `gh 2.105.0` (`<tai-khoan-cu>`), `supabase 3.4.0` (`<supabase-cu>` ACTIVE_HEALTHY), `vercel 66.6.0`.
 - **Gmail SMTP (`FAILED`):** Live `sign_up` with disposable test email returned `AuthApiError: Error sending confirmation email` on `smtp.gmail.com:465` (`ZIM_EMAIL_VERIFICATION_E2E_REPORT.md`).
 - **Course Order, QR Webhook & Admin E2E (`VERIFIED`):** Fixed `admin_list_orders()` (`list_courses()`) and `payment_transactions` CHECK constraint values (`SANDBOX_TEST`/`BANK_TRANSFER` + `COMPLETED`); verified live `course_orders`, `payment_transactions`, `course_enrollments`, and `audit_logs` persistence on Supabase Cloud with full disposable record cleanup (`ZIM_TSK075_EXECUTION_AND_VERIFICATION.md`).
 
@@ -350,14 +350,14 @@
 - **Verification:**
   - `pytest tests/test_mission_75_payment_admin_email.py tests/test_mission_11_placement_and_catalog.py -q`: **20 / 20 PASSED**.
   - `npm run typecheck` (exit 0), `npm test` (**19 / 19 Vitest PASSED**), `npm run build` (**20 / 20 routes**).
-  - Vercel Preview `https://zimweb-hpyiyeavc-nguyenxuanquang230504-2304.vercel.app` (`dpl_5sMY4W9dbfA7C2crLYNVfPUHUm92`, `READY`) → **26 / 26 Playwright E2E PASSED**.
+  - Vercel Preview `<vercel-cu>` (`dpl_5sMY4W9dbfA7C2crLYNVfPUHUm92`, `READY`) → **26 / 26 Playwright E2E PASSED**.
   - Deliverable: [`docs/reports/ZIM_075_ADMIN_PAYMENT_EMAIL_OPERATIONAL_AUDIT.md`](file:///D:/quang_nguyen_ptit/zimwweb/docs/reports/ZIM_075_ADMIN_PAYMENT_EMAIL_OPERATIONAL_AUDIT.md).
 - **Blocked (Awaiting PO):** Live Techcombank/VietQR merchant webhook credentials & Custom SMTP credentials/domain.
 
 ---
 
 ## 2026-11-25 — TSK-074: Vercel Preview Deploy & Live Playwright E2E Verification
-- **Preview URL:** `https://zimweb-oej4pw2tf-nguyenxuanquang230504-2304.vercel.app` (`dpl_2NVAdM9fMFvehERAZyydRZVyDkcW`, `READY`)
+- **Preview URL:** `<vercel-cu>` (`dpl_2NVAdM9fMFvehERAZyydRZVyDkcW`, `READY`)
 - **Playwright E2E (`npx playwright test`):** **26 / 26 PASSED** across Desktop Chrome and Mobile Chrome (`Pixel 7`) covering `/`, `/courses`, `/lessons`, `/lessons/{listening,reading,writing,speaking}`, `/resources`, `/learning-method`, `/placement`, `/auth/login`, `/auth/register` (zero page errors) and Light/Dark theme persistence across reload.
 - **Next Priority (`TSK-075`):** ZIM-20+ Admin Operations Center, Techcombank QR Payment Flow & Email Integration Audit.
 
@@ -366,7 +366,7 @@
 ## 2026-11-25 — ZIM-CLI-01: Autonomous Engineering Toolchain Installation & Integration
 - **Scope:** Audited Windows 11 / PowerShell environment and installed/integrated missing engineering, security, E2E, and audit CLI tools:
   - Installed via `winget`: `gh` (`2.105.0`), `uv` (`0.13.9`), `ruff` (`0.17.6`), `gitleaks` (`8.30.1`), `trivy` (`0.76.2`).
-  - Installed globally via `npm`: `vercel` (`66.6.0`, authenticated as `nguyenxuanquang230504-2304`), `supabase` (`3.4.0`).
+  - Installed globally via `npm`: `vercel` (`66.6.0`, authenticated as `<tai-khoan-cu>`), `supabase` (`3.4.0`).
   - Installed project-local in `frontend/devDependencies`: `@playwright/test` (`1.65.1` + Chromium v1255), `@lhci/cli` (`0.15.1`).
   - Documented native Windows blockers honestly (`Semgrep` requires WSL2/Docker; `Docker Desktop` requires admin/reboot; `gh` & `supabase` CLI await interactive login).
   - Integrated [`scripts/verify-toolchain.ps1`](file:///D:/quang_nguyen_ptit/zimwweb/scripts/verify-toolchain.ps1), [`frontend/playwright.config.ts`](file:///D:/quang_nguyen_ptit/zimwweb/frontend/playwright.config.ts), [`frontend/e2e/smoke.spec.ts`](file:///D:/quang_nguyen_ptit/zimwweb/frontend/e2e/smoke.spec.ts), and `frontend/package.json` scripts.
@@ -448,7 +448,7 @@
     - Overall Band radial gauge, IELTS 4-criteria Writing breakdown (TR, CC, LR, GRA), and `NOT_ASSESSED` banner when mic consent missing.
     - Delivered at [`frontend/src/app/placement/results/page.tsx`](file:///D:/quang_nguyen_ptit/zimwweb/frontend/src/app/placement/results/page.tsx) with claim token forwarding to `/auth/register`.
   - **Phase 3 Standardized 6-Course Commercial Catalog:**
-    - Deployed migration `202611240007_zim_course_catalog_and_pricing.sql` to Supabase Cloud (`nyljdgkmmfuthfioyscx`).
+    - Deployed migration `202611240007_zim_course_catalog_and_pricing.sql` to Supabase Cloud (`<supabase-cu>`).
     - Added 6 standardized courses: Foundation (0–3.5, 3,490,000 VND), Pre-Intermediate (3.5–4.5, 4,990,000 VND), Intermediate (4.5–5.5, 6,490,000 VND), Upper-Intermediate (5.5–6.5, 8,490,000 VND), Advanced (6.5–7.0, 10,990,000 VND), Master (7.0–7.5+, 13,490,000 VND).
     - Preserved pilot course (`caaaaaaa-5565-4444-8888-556555655565`, Class A & B, 16 students) intact with zero regressions.
     - Frontend catalog delivered at [`frontend/src/app/courses/page.tsx`](file:///D:/quang_nguyen_ptit/zimwweb/frontend/src/app/courses/page.tsx) with target band filter pills.
@@ -608,7 +608,7 @@
   - Closed `GAP-03` (`TSK-048`): Wired Teacher attendance recording (`recordTeacherAttendance`) with duration tracking (`PRESENT`, `LATE`, `ABSENT`) and Supabase Cloud synchronization.
   - Closed `GAP-04` (`TSK-049`): Wired Admin Question Bank management (`fetchAdminQuestions`, `auditAdminQuestionAnswer`, `deactivateAdminQuestion`) with audit trail logging.
   - Closed `GAP-05` (`TSK-050`): Wired Admin AI Telemetry logs (`fetchAdminTelemetryLogs`) streaming live token counts, latency, and estimated cost.
-  - Closed `GAP-06` (`TSK-051`): Executed live end-to-end browser audit on Vercel Preview deployment (`https://zimweb-b5rsvqkcv-nguyenxuanquang230504-2304.vercel.app`) using browser subagent with zero crashes.
+  - Closed `GAP-06` (`TSK-051`): Executed live end-to-end browser audit on Vercel Preview deployment (`<vercel-cu>`) using browser subagent with zero crashes.
   - Full Regression Pass: **141/141 automated tests passing (100% green)** in 132.9s.
   - Clean Next.js Production Build: `npm run build` succeeds in 21.8s across all 7 routes.
   - Authored final report: `docs/reports/ZIM_7_FINAL_PRODUCT_ACCEPTANCE_REPORT.md`.
@@ -663,7 +663,7 @@
   - Longitudinal Data: 16 students, 2 classes, 192 assessment slots, 768 skill points, 576 attendance logs, 24 teacher reports, 5 audited interventions.
   - Tests: 99/99 passed (100% pass rate).
   - Build: Next.js 15+ compiled in 3.7s with 0 errors.
-  - Live Preview: `https://zimweb-b5rsvqkcv-nguyenxuanquang230504-2304.vercel.app` (HTTP 200).
+  - Live Preview: `<vercel-cu>` (HTTP 200).
 
 ---
 
@@ -672,7 +672,7 @@
 - **Actions Executed:**
   - **Database Architecture & Migration (`202611230006_zim_class_scheduling_and_allocation.sql`):**
     - Extended `public.classes` with `is_published`, `is_registration_open`, `waitlist_enabled`, `waitlist_capacity`.
-    - Deployed 5 new tables to Supabase Cloud (`nyljdgkmmfuthfioyscx`, PostgreSQL 17.12):
+    - Deployed 5 new tables to Supabase Cloud (`<supabase-cu>`, PostgreSQL 17.12):
       1. `public.enrollment_reservations` (15-minute temporary seat hold during checkout).
       2. `public.class_waitlist_entries` (Ordered waitlist queue when class reaches maximum 8 capacity).
       3. `public.class_transfer_history` (Audit log for student transfers with Zoom revocation/granting flags).
@@ -705,7 +705,7 @@
   - Database: 59 public tables, 100% RLS enabled (59/59).
   - Tests: 77/77 passed (100% pass rate).
   - Build: Next.js 15+ App Router compiled in 5.4s with 0 errors.
-  - Live Preview: `https://zimweb-b5rsvqkcv-nguyenxuanquang230504-2304.vercel.app`.
+  - Live Preview: `<vercel-cu>`.
 
 ---
 
@@ -713,7 +713,7 @@
 - **Scope:** Execution of Product Baseline V1.2 across three connected systems: Teacher-Led Classroom (Zoom, attendance, 8-student cap, resource center, post-lesson quizzes), Personal AI Classroom (24/7 on demand, 97-day exam countdown, balanced retention hours allocation), and Academic Intelligence (centralized analytics, AI preliminary rubric evaluation, teacher override console, weekly teacher summaries).
 - **Actions Executed:**
   - **Database Architecture & Migration (`202611230005_zim_hybrid_learning_platform.sql`):**
-    - Deployed 8 new tables to Supabase Cloud (`nyljdgkmmfuthfioyscx`, PostgreSQL 17.12): `public.vouchers`, `public.payment_transactions`, `public.activation_credentials`, `public.course_enrollments`, `public.attendance_records`, `public.student_learning_events`, `public.weekly_teacher_reports`, `public.teacher_interventions`.
+    - Deployed 8 new tables to Supabase Cloud (`<supabase-cu>`, PostgreSQL 17.12): `public.vouchers`, `public.payment_transactions`, `public.activation_credentials`, `public.course_enrollments`, `public.attendance_records`, `public.student_learning_events`, `public.weekly_teacher_reports`, `public.teacher_interventions`.
     - Added columns to `public.classes`: `timetable` (JSONB, Asia/Ho_Chi_Minh), `zoom_meeting_id`, `zoom_join_url`, `zoom_passcode`.
     - Enabled Row Level Security on all 8 tables. Total public database catalog: **54 tables, 54/54 RLS enabled (100% compliance)**, 89 policies, 9 functions, 17 performance indexes, 4 storage buckets.
   - **Core Backend Services & Endpoints (`services/ai_knowledge/`):**
@@ -733,7 +733,7 @@
   - Database: 54 public tables, 100% RLS enabled.
   - Tests: 100/100 passed (100% pass rate).
   - Build: Next.js 15+ App Router compiled in 3.8s with 0 errors.
-  - Live Preview: `https://zimweb-b5rsvqkcv-nguyenxuanquang230504-2304.vercel.app` (HTTP 200).
+  - Live Preview: `<vercel-cu>` (HTTP 200).
 
 ---
 
@@ -741,7 +741,7 @@
 - **Scope:** Implementation, database deployment, anti-leak isolation, question bank seeding, and automated test suite for the 30-minute four-skill IELTS Quick Placement Test.
 - **Actions Executed:**
   - **Database Migration (`202611230004_zim_randomized_assessment.sql`):**
-    - Deployed 5 new tables to Supabase Cloud (`nyljdgkmmfuthfioyscx`, PostgreSQL 17.12): `public.assessment_blueprints`, `public.question_bank`, `public.assessment_forms`, `public.student_question_exposures`, `public.admin_question_audit_logs`.
+    - Deployed 5 new tables to Supabase Cloud (`<supabase-cu>`, PostgreSQL 17.12): `public.assessment_blueprints`, `public.question_bank`, `public.assessment_forms`, `public.student_question_exposures`, `public.admin_question_audit_logs`.
     - Enabled RLS on 100% of tables (46/46 tables in public schema). Deployed 8 new security policies and 4 performance indexes.
   - **Question Bank & Blueprint Seeding:**
     - Seeded blueprint `BP-QUICK-30M-V1`: exactly 30 minutes, 4 skills (Listening 6m, Reading 7m, Writing 9m, Speaking 8m).
@@ -788,7 +788,7 @@
     - Configured FastAPI backend with open CORS middleware for local and preview environments.
     - Initialized Next.js 15+ App Router frontend scaffold (`package.json`, `tsconfig.json`, `next.config.mjs`, `postcss.config.mjs`, `tailwind.config.ts`, `globals.css`).
     - Connected Vercel project `prj_Q0fgMRV0H2YwdN9qvIwpBJGiShk7` (`zimweb`) on team `team_qytRAvDMo63GECvA48HCdf86`.
-    - Deployed live Preview deployment `dpl_Az8CC2jdY4iY4o4nQQLQM1Vvvjc7` on Vercel at `https://zimweb-b5rsvqkcv-nguyenxuanquang230504-2304.vercel.app` (HTTP 200 on all routes).
+    - Deployed live Preview deployment `dpl_Az8CC2jdY4iY4o4nQQLQM1Vvvjc7` on Vercel at `<vercel-cu>` (HTTP 200 on all routes).
   - **Pilot Data & Class Provisioning (TSK-019):**
     - Authored and executed idempotent seeding script `scratch/seed_pilot_system.py`.
     - Provisioned 16 synthetic QA student accounts in `auth.users`, `profiles`, `user_roles`, `student_profiles`, `student_learning_profiles`, and `class_members` (8 in Class A, 8 in Class B).
@@ -949,7 +949,7 @@
   - Validated three-role authenticated JWT data flow for Student, Teacher, and Admin (`scratch/test_three_role_data_flow_audit.py`).
   - Verified 4 AI agents with 29 independent benchmark tests (`scratch/test_ai_agent_independent_validation.py`). Validated dynamic 65/35 Balanced Retention rule across 6 diagnostic scenarios.
   - Verified Supabase RLS across 5 authenticated security contexts (`scratch/test_runtime_rbac.py`) and 4 storage buckets (`scratch/test_storage_runtime.py`). Verified submission immutability.
-  - Audited Vercel Preview deployment (`https://zimweb-b5rsvqkcv-nguyenxuanquang230504-2304.vercel.app`), identified frontend mock decoupling, and developed cloud backend migration plan.
+  - Audited Vercel Preview deployment (`<vercel-cu>`), identified frontend mock decoupling, and developed cloud backend migration plan.
   - Fixed 12 defects in auth role resolution, class filtering, intervention constraints, and test payloads.
   - Executed full regression test suite across 11 test files in `tests/`: **137 / 137 tests passing (100% green)** in 124.23s.
 - **Artifacts Produced:**
@@ -1149,7 +1149,7 @@
 ---
 
 ## [2026-12-02] 3-Role Agents Completion, Live `gemini-3.5-flash-lite` & Token-Optimal Handover
-- **Live Cloud Targets:** Render `https://zimweb-oww3.onrender.com` (`gemini-3.5-flash-lite` Free Tier, `used_llm=True`), Supabase `nyljdgkmmfuthfioyscx` (3 additive migrations applied). Note: set `NEXT_PUBLIC_SUPABASE_URL` + `SUPABASE_SECRET_KEY` in Render Dashboard to flip `chat_storage_mode` from `degraded_cloud_unavailable` to `supabase`.
+- **Live Cloud Targets:** Render `https://zimweb-oww3.onrender.com` (`gemini-3.5-flash-lite` Free Tier, `used_llm=True`), Supabase `<supabase-cu>` (3 additive migrations applied). Note: set `NEXT_PUBLIC_SUPABASE_URL` + `SUPABASE_SECRET_KEY` in Render Dashboard to flip `chat_storage_mode` from `degraded_cloud_unavailable` to `supabase`.
 - **Completed:**
   1. **Live Free-Tier LLM (`free_tier_guard.py`, `consultation_service.py`, `product_agents_suite.py`):** Replaced 404 `gemini-2.5-flash` with `gemini-3.5-flash-lite` fallback chain (`max_total_seconds=9.0`), bounded 4-turn history (`<=200 chars/msg`), `max_output_tokens=220/420`.
   2. **3-Role Portal Agents (`app.py`, `AIConsultationModal.tsx`, `portal/student/page.tsx`, `route.ts`):** Added `_hydrate_student_enrolled_course`, enriched `_hydrate_teacher_class_context` & `_hydrate_admin_ops_snapshot` (Rule 3.7 8 HV/lớp), fixed `handleNewConversation` role reset + `sessionStorage` continuity, added `learning_coach_agent` launcher on Student Portal, and added RBAC-enforced `POST /agents/execute` Edge fallback.
@@ -1228,15 +1228,15 @@
 - **Hardening Fix ([app.py](file:///D:/quang_nguyen_ptit/zimwweb/services/ai_knowledge/app.py#L3239-L3251)):** Wrapped `_auto_issue_and_send_activation_code` in `try/except` inside `admin_simulate_order_payment_endpoint` so synthetic/test admin UUIDs not present in `auth.users` cannot trigger a `23503` FK crash during `simulate-payment`.
 - **Full Handover Verification:**
   - Frontend: `npx tsc --noEmit` **0 errors**, Vitest **45/45 passed**, `next build` **22/22 routes**.
-  - Live Cloud (`HANDOVER_LIVE_AUDIT_PASSED`): Render Oregon (`https://zimweb-us.onrender.com`, `gemini-3.5-flash-lite`, `chat_storage_mode: "supabase"`), Vercel Preview (`https://zimweb-84agtuz9d-nguyenxuanquang230504-2304.vercel.app`, 8/8 routes `200`), 6/6 live AI agents `used_llm=True` with 0 `.pdf` leaks, Speaking Studio live (`wpm: 75`, `used_llm: True`, `pronunciation: "NOT_ASSESSED"`), and ephemeral `@outlook.com` new-student gate verified.
+  - Live Cloud (`HANDOVER_LIVE_AUDIT_PASSED`): Render Oregon (`https://zimweb-us.onrender.com`, `gemini-3.5-flash-lite`, `chat_storage_mode: "supabase"`), Vercel Preview (`<vercel-cu>`, 8/8 routes `200`), 6/6 live AI agents `used_llm=True` with 0 `.pdf` leaks, Speaking Studio live (`wpm: 75`, `used_llm: True`, `pronunciation: "NOT_ASSESSED"`), and ephemeral `@outlook.com` new-student gate verified.
   - Security: `gitleaks detect -v` **0 leaks across 104 commits**.
 - **Handover Artifacts Updated:** Created [`HANDOVER_REPORT.md`](file:///D:/quang_nguyen_ptit/zimwweb/HANDOVER_REPORT.md) and synchronized [`PROJECT_STATE.md`](file:///D:/quang_nguyen_ptit/zimwweb/PROJECT_STATE.md), [`KNOWN_ISSUES.md`](file:///D:/quang_nguyen_ptit/zimwweb/KNOWN_ISSUES.md), and [`WORKLOG.md`](file:///D:/quang_nguyen_ptit/zimwweb/WORKLOG.md).
 
 ---
 
 ## [2026-12-04] Post-Handover Cloud Config Sync (Items 1 & 2)
-- **Supabase Cloud (`nyljdgkmmfuthfioyscx`):** Updated `supabase/config.toml` and ran `supabase config push --yes` to sync `auth.site_url` and `auth.additional_redirect_urls` to `https://zimweb-84agtuz9d-nguyenxuanquang230504-2304.vercel.app` (`counts.update: 0`, remote SMTP preserved). Confirmed `auth.email.smtp.admin_email` is `unmanaged` by `supabase config push`, so Dashboard edit remains PO-owned (`ISSUE-019`).
-- **Render `zimweb-us` (`srv-dc7u66uc6qcc73dllf9g`):** Merged non-secret `SMTP_HOST=smtp.gmail.com`, `SMTP_PORT=587`, `SMTP_USER=nguyenxuanquang230504@gmail.com` (`replace: false`); `SMTP_PASS` remains `BLOCKED` awaiting real 16-char Gmail App Password (`ISSUE-018`).
+- **Supabase Cloud (`<supabase-cu>`):** Updated `supabase/config.toml` and ran `supabase config push --yes` to sync `auth.site_url` and `auth.additional_redirect_urls` to `<vercel-cu>` (`counts.update: 0`, remote SMTP preserved). Confirmed `auth.email.smtp.admin_email` is `unmanaged` by `supabase config push`, so Dashboard edit remains PO-owned (`ISSUE-019`).
+- **Render `zimweb-us` (`srv-dc7u66uc6qcc73dllf9g`):** Merged non-secret `SMTP_HOST=smtp.gmail.com`, `SMTP_PORT=587`, `SMTP_USER=<email-cu>` (`replace: false`); `SMTP_PASS` remains `BLOCKED` awaiting real 16-char Gmail App Password (`ISSUE-018`).
 
 ---
 

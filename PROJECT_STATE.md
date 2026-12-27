@@ -25,11 +25,11 @@
 | **Teacher Workspace** | Zero-mock cohort-isolated workspace (`fetchTeacherClassesData` + `_enforce_teacher_cohort_scope`), official band `4.0–9.0` grading queue (`submitTeacherOfficialGrade`), multi-session attendance (`PRESENT`/`LATE`/`ABSENT`/`EXCUSED`), `<TeacherQuadrantSummary />`, live interventions & AI lesson plan drafting strictly separated under ZIM-12. | **`VERIFIED`** |
 | **Student Learning Workspace** | Full **4-skill AI Learning Center** (`Writing` Task 1–2 + tables, `Speaking` Part 1–3, `Listening` Web Speech + Section traps, `Reading` Academic TFNG + evidence) with `zim:open-portal-agent`, AI Personalized Study Focus dashboard card, adaptive 5-level roadmap, mistake resolution `PATCH`, inline goal editor, `StudentSkillProgressGrid`, & controlled class transfer requests. | **`VERIFIED`** |
 | **Operations Optimization Engine** | Autonomous scanning for capacity breaches (>8), declining attendance (<80%), overdue grading (>48h), executing automated actions and surfacing approval-required actions. | **`VERIFIED`** |
-| **Supabase Cloud Database** | 61 tables, 61/61 RLS enabled (100%), 111 policies, 9 functions, 23 indexes, 1 trigger (`nyljdgkmmfuthfioyscx`, Singapore). | **`VERIFIED`** |
+| **Supabase Cloud Database** | 61 tables, 61/61 RLS enabled (100%), 111 policies, 9 functions, 23 indexes, 1 trigger (`<supabase-cu>`, Singapore). | **`VERIFIED`** |
 | **12-Week Longitudinal Dataset** | 16 students, 2 classes, 192 weekly assessments (188 graded, 4 missed), 768 skill records, 576 attendance logs preserved without disruption. | **`VERIFIED`** |
 | **Multi-Agent Ecosystem** | Shared `MultiAgentCore` (`agent_core.py`) orchestrating 6 versioned agents (`admission_agent`, `ielts_tutor_agent`, `learning_coach_agent`, `teacher_assistant_agent`, `assessment_agent`, `admin_assistant_agent`), 30 executable skills (`skill_registry.py`), zero user-facing citation leaks (`citation_sanitizer.py`), and server-side RBAC (`permission_policy.py`). | **`VERIFIED`** |
 | **FastAPI Backend Core** | Deployed on Render Free Oregon (`https://zimweb-us.onrender.com`, `gemini-3.5-flash-lite`, `chat_storage_mode: "supabase"`), 98+ endpoints, CORS enabled, `/healthz` & `/readyz` live. | **`VERIFIED`** |
-| **Frontend Web Application** | Next.js 15+ App Router deployed on Vercel Preview (`https://zimweb-84agtuz9d-nguyenxuanquang230504-2304.vercel.app`); Light/Dark/System theme, 3 Portals, 3 Auth Pages, Course Catalog + Detail, Guest Placement + Results, `/lessons` + 4 skill subpages, `/resources`, `/learning-method`; `next build` **22/22 routes**. | **`VERIFIED`** |
+| **Frontend Web Application** | Next.js 15+ App Router deployed on Vercel Preview (`<vercel-cu>`); Light/Dark/System theme, 3 Portals, 3 Auth Pages, Course Catalog + Detail, Guest Placement + Results, `/lessons` + 4 skill subpages, `/resources`, `/learning-method`; `next build` **22/22 routes**. | **`VERIFIED`** |
 | **Automated Test Suite & Cloud Audit** | **450/450 non-live pytest** (`320.60s`, V5.7) + **33/33 cross-layer consistency & agent/handover pytest** (`29.95s`) + `ruff` F821/F601 (`0`) + **57/57 frontend Vitest** (`47.30s`) + `eslint .` (`0` errors) + `next build` (**22/22 routes**) + **Playwright Handover E2E 3/3** on `:8000` & `:3000` (`51.1s`) + **`gitleaks` 0 leaks**. | **`VERIFIED`** |
 
 ---
@@ -38,12 +38,12 @@
 
 - **Workspace:** `D:\quang_nguyen_ptit\zimwweb`
 - **Handover Report:** [`HANDOVER_REPORT.md`](file:///D:/quang_nguyen_ptit/zimwweb/HANDOVER_REPORT.md)
-- **Target Supabase Project:** `nyljdgkmmfuthfioyscx` (PostgreSQL 17.12 GA, Singapore)
+- **Target Supabase Project:** `<supabase-cu>` (PostgreSQL 17.12 GA, Singapore)
 - **Target Render Backend (Oregon — Active):** `srv-dc7u66uc6qcc73dllf9g` (`https://zimweb-us.onrender.com`, Free Tier)
 - **Target Vercel Project:** `prj_Q0fgMRV0H2YwdN9qvIwpBJGiShk7` (`zimweb`, Team `team_qytRAvDMo63GECvA48HCdf86`)
-- **Latest Vercel Preview URL:** [https://zimweb-fh408eoyl-nguyenxuanquang230504-2304.vercel.app](https://zimweb-fh408eoyl-nguyenxuanquang230504-2304.vercel.app) (`dpl_FdRBj84MB88QB3jDwUrr2SGiCHmP`, `READY`, `target: preview`)
-- **Latest Verified Feature Commit:** `78fe2ed` on `origin/main` (`all_passed: true` Live Cloud Smoke Test across Render `zimweb-us`, Vercel Preview proxy, and Supabase `nyljdgkmmfuthfioyscx`)
-- **GitHub Private Repository:** [https://github.com/nguyenxuanquang230504-design/zimweb](https://github.com/nguyenxuanquang230504-design/zimweb) (`origin/main`)
+- **Latest Vercel Preview URL:** [<vercel-cu>](<vercel-cu>) (`dpl_FdRBj84MB88QB3jDwUrr2SGiCHmP`, `READY`, `target: preview`)
+- **Latest Verified Feature Commit:** `78fe2ed` on `origin/main` (`all_passed: true` Live Cloud Smoke Test across Render `zimweb-us`, Vercel Preview proxy, and Supabase `<supabase-cu>`)
+- **GitHub Private Repository:** [https://github.com/<repo-cu>](https://github.com/<repo-cu>) (`origin/main`)
 - **Authorized Audit & Architecture Reports:**
   - [`HANDOVER_REPORT.md`](file:///D:/quang_nguyen_ptit/zimwweb/HANDOVER_REPORT.md)
   - [`reports/MULTI_ROLE_QA_UX_OPTIMIZATION_REPORT.md`](file:///D:/quang_nguyen_ptit/zimwweb/reports/MULTI_ROLE_QA_UX_OPTIMIZATION_REPORT.md)

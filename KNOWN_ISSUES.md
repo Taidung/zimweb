@@ -29,7 +29,7 @@
 ### ISSUE-003: Supabase Auth Email Send Rate Limit (RESOLVED VIA CUSTOM GMAIL SMTP)
 - **Severity:** Medium (Previously affected automated test user sign-up -> Resolved)
 - **Symptom:** Calling `POST /auth/v1/signup` repeatedly previously raised `HTTP 429: over_email_send_rate_limit` on Supabase free-tier mailer.
-- **Resolution:** Custom Gmail SMTP (`smtp.gmail.com`) configured and verified on `nyljdgkmmfuthfioyscx` (`TSK-087`, `2026-11-25`). Outbound confirmation email dispatch, 60s resend rate limit, and Admin `email_verified` visibility verified.
+- **Resolution:** Custom Gmail SMTP (`smtp.gmail.com`) configured and verified on `<supabase-cu>` (`TSK-087`, `2026-11-25`). Outbound confirmation email dispatch, 60s resend rate limit, and Admin `email_verified` visibility verified.
 
 ### ISSUE-004: In-Memory Academic Catalog in `learning_service.py` (RESOLVED)
 - **Severity:** Medium (Technical Debt -> Resolved)
@@ -130,13 +130,13 @@
 
 ### ISSUE-018: Render Direct App SMTP Missing `SMTP_PASS` Secret (`BLOCKED` — PO Action)
 - **Severity:** Low (Non-blocking for Pilot; 1-click copy UI provided)
-- **Symptom:** `SMTP_HOST=smtp.gmail.com`, `SMTP_PORT=587`, and `SMTP_USER=nguyenxuanquang230504@gmail.com` are now pre-configured on Render `zimweb-us` (`srv-dc7u66uc6qcc73dllf9g`, `replace: false`). Only `SMTP_PASS` (real 16-char Gmail App Password) is not stored locally (`.env.local` has a placeholder) and cannot be read from Supabase Vault.
+- **Symptom:** `SMTP_HOST=smtp.gmail.com`, `SMTP_PORT=587`, and `SMTP_USER=<email-cu>` are now pre-configured on Render `zimweb-us` (`srv-dc7u66uc6qcc73dllf9g`, `replace: false`). Only `SMTP_PASS` (real 16-char Gmail App Password) is not stored locally (`.env.local` has a placeholder) and cannot be read from Supabase Vault.
 - **Mitigation:** Admin Portal (`Đối Soát Thanh Toán QR & Đơn Hàng`) immediately displays the issued `ZIM-ACT-XXXXXX` code in a green card with a 1-click **Sao chép mã** button. Adding `SMTP_PASS` on Render Dashboard enables automatic Gmail SMTP delivery.
 
 ### ISSUE-019: Supabase Remote SMTP `admin_email` Typo (`BLOCKED` — Dashboard-Only Setting)
 - **Severity:** Low (Dashboard config item; `smtp.user` & `smtp.enabled=true` are already healthy)
-- **Symptom:** Supabase Auth SMTP Settings has `admin_email = nguyenxuanquang2230504@gmail.com` (extra `2`). `supabase config push` explicitly classifies `auth.email.smtp.admin_email` as `unmanaged` (cannot be pushed via CLI), though `site_url` & `additional_redirect_urls` were synced live to `https://zimweb-84agtuz9d-nguyenxuanquang230504-2304.vercel.app`.
-- **Remediation:** Project Owner updates `Sender email` (`admin_email`) in Supabase Dashboard → Authentication → SMTP Settings (`2230504` → `230504`).
+- **Symptom:** Supabase Auth SMTP Settings has `admin_email = <email-cu>` (extra `2`). `supabase config push` explicitly classifies `auth.email.smtp.admin_email` as `unmanaged` (cannot be pushed via CLI), though `site_url` & `additional_redirect_urls` were synced live to `<vercel-cu>`.
+- **Remediation:** Project Owner updates `Sender email` (`admin_email`) in Supabase Dashboard → Authentication → SMTP Settings (sửa địa chỉ gõ nhầm).
 
 ### ISSUE-020: Live Bank Webhook Credentials (`BLOCKED` — PO Action)
 - **Severity:** Medium (Operating in Sandbox + Admin Reconciliation Mode)
