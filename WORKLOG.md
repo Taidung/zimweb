@@ -1330,3 +1330,7 @@
 - Không đưa lên: sách PDF `IELTS 8.5/`, `data/*.jsonl.gz`, `data/extraction_report.json` (chứa nội dung sách), công cụ agent cục bộ. `Dockerfile` cần hai file `data/*.jsonl.gz` để build; lấy riêng từ thành viên nhóm.
 - Mật khẩu tài khoản demo chuyển sang biến môi trường `DEMO_*_PASSWORD` / `NEXT_PUBLIC_DEMO_*_PASSWORD` (xem `.env.example`).
 - Chưa chạy lại test sau thay đổi này (`UNKNOWN`).
+
+## [2026-12-27] Tối giản thư mục dự án
+- Chuyển (không xóa) báo cáo, tài liệu, test, script, bản sao lưu, PDF nguồn và công cụ agent sang `D:\zimwweb\zimwweb_luu_tru`. Các liên kết tài liệu trong `AGENTS.md` trỏ tới file đã chuyển sẽ không mở được.
+- `VERIFIED` sau khi chuyển: backend `/healthz`, `/readyz`, danh mục khóa học và truy vấn RAG trả 200; `next build` 22/22 trang; các trang chính trả 200. Chưa thử đăng nhập và chat AI; chưa chạy bộ test.
