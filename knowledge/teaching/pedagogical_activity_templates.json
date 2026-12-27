@@ -1,0 +1,33 @@
+{
+  "pack_id": "ZIM-TEACHER-PEDAGOGY-TEMPLATES-V1",
+  "version": "1.0.0",
+  "last_reviewed_date": "2026-11-26",
+  "domain": "TEACHER_PEDAGOGY",
+  "access_scope": "ASSIGNED_TEACHER_AND_ADMIN_ONLY",
+  "entries": [
+    {
+      "id": "TEACH-FEEDBACK-RUBRIC-DRAFT",
+      "category": "FEEDBACK_DRAFTING",
+      "applicable_band": "4.0-7.5+",
+      "skill": "writing_and_speaking",
+      "section": "Khung Bản nháp Nhận xét Học thuật 3 Phần cho Giảng viên",
+      "source_reference": "Quy chuẩn Giảng dạy Hybrid ZIM WEB (ZIM-12 Teacher Isolation Policy)",
+      "verification_status": "VERIFIED",
+      "version": "1.0.0",
+      "last_reviewed_date": "2026-11-26",
+      "content": "Bản nháp nhận xét do Teacher Assistant Agent khởi tạo luôn gắn trạng thái DRAFT_REQUIRES_TEACHER_APPROVAL và gồm 3 phần bắt buộc: (1) Điểm mạnh đã thể hiện trên bài làm thực tế của học viên theo tiêu chí TR/CC/LR/GRA hoặc FC/LR/GRA/P; (2) Tối đa 2–3 nhóm lỗi ưu tiên cản trở mục tiêu band điểm tiếp theo (kèm trích dẫn câu gốc trong bài nộp); (3) Hành động sửa bài cụ thể trong tuần tới. Hệ thống AI tuyệt đối không tự ý ghi đè điểm chính thức hoặc xuất bản nhận xét tới học viên khi chưa có thao tác phê duyệt của Giảng viên phụ trách lớp."
+    },
+    {
+      "id": "TEACH-LESSON-ACTIVITY-WORKSHOP",
+      "category": "LESSON_PREPARATION",
+      "applicable_band": "4.0-7.5+",
+      "skill": "all",
+      "section": "Khung Hoạt động Lớp Hybrid Sĩ số Nhỏ (Tối đa 8 Học viên)",
+      "source_reference": "ZIM Hybrid Classroom Playbook (Internal Faculty Only)",
+      "verification_status": "VERIFIED",
+      "version": "1.0.0",
+      "last_reviewed_date": "2026-11-26",
+      "content": "Khung thiết kế buổi học 90 phút cho lớp Hybrid tối đa 8 học viên: 15 phút đầu rà soát các lỗi lặp lại từ Mistake Vault của lớp; 30 phút phân tích chiến thuật & mẫu chuẩn từ học liệu ZIM Masterclass; 30 phút thực hành theo cặp/nhóm nhỏ có giảng viên sửa trực tiếp từng cá nhân; 15 phút giao bài luyện tập định hướng trên cổng học viên. Giáo án riêng và liên kết Google Docs của giảng viên được bảo mật nội bộ, không đồng bộ tự động sang kho RAG công khai."
+    }
+  ]
+}

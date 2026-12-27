@@ -1,0 +1,39 @@
+{
+  "policy_id": "ZIMWEB-RBAC-AND-AGENT-GOVERNANCE-V1",
+  "version": "1.0.0",
+  "last_reviewed_date": "2026-11-26",
+  "principles": [
+    "Backend enforcement is authoritative: UI labels or client-supplied role fields NEVER grant privileges.",
+    "Agents inherit the authenticated caller's verified JWT role and entity ownership scope.",
+    "Single-agent bounded routing: max 1 agent and max 3 skills per turn; no recursive agent-to-agent delegation loops.",
+    "Private student learning records and teacher private lesson plans are NEVER indexed into public RAG.",
+    "AI text output is never proof of a completed payment, enrollment, refund, role change, or official grade override.",
+    "Sensitive skill calls and all PERMISSION_DENIED events are recorded in audit telemetry with secret redaction."
+  ],
+  "roles": {
+    "guest": {
+      "allowed_agents": ["admission_agent", "ielts_tutor_agent", "assessment_agent"],
+      "allowed_knowledge_domains": ["PRODUCT_AND_ADMISSION", "IELTS_ACADEMIC"],
+      "denied_knowledge_domains": ["STUDENT_LEARNING", "TEACHER_PEDAGOGY", "OPERATIONAL_ADMIN"],
+      "ownership_rule": "Public read-only catalog, pricing, voucher campaign rules, placement blueprint explanation, and general IELTS academic guidance only."
+    },
+    "student": {
+      "allowed_agents": ["admission_agent", "ielts_tutor_agent", "learning_coach_agent", "assessment_agent"],
+      "allowed_knowledge_domains": ["PRODUCT_AND_ADMISSION", "IELTS_ACADEMIC", "STUDENT_LEARNING"],
+      "denied_knowledge_domains": ["TEACHER_PEDAGOGY", "OPERATIONAL_ADMIN"],
+      "ownership_rule": "May access STUDENT_LEARNING and personal assessment records strictly where target_student_id == authenticated_user.id."
+    },
+    "teacher": {
+      "allowed_agents": ["admission_agent", "ielts_tutor_agent", "learning_coach_agent", "teacher_assistant_agent", "assessment_agent"],
+      "allowed_knowledge_domains": ["PRODUCT_AND_ADMISSION", "IELTS_ACADEMIC", "STUDENT_LEARNING", "TEACHER_PEDAGOGY"],
+      "denied_knowledge_domains": ["OPERATIONAL_ADMIN"],
+      "ownership_rule": "May access class rosters, submissions, and student progress ONLY for classes where primary_teacher_id == authenticated_user.id (and students enrolled in those classes). Outputs affecting grades/feedback are drafts requiring human confirmation."
+    },
+    "admin": {
+      "allowed_agents": ["admission_agent", "ielts_tutor_agent", "learning_coach_agent", "teacher_assistant_agent", "assessment_agent", "admin_assistant_agent"],
+      "allowed_knowledge_domains": ["PRODUCT_AND_ADMISSION", "IELTS_ACADEMIC", "STUDENT_LEARNING", "TEACHER_PEDAGOGY", "OPERATIONAL_ADMIN"],
+      "denied_knowledge_domains": [],
+      "ownership_rule": "Read-only operational metrics, audit summaries, and data-quality diagnostics via Admin Assistant Agent; mutations (pricing, refunds, roles, publishing) require explicit human Admin action."
+    }
+  }
+}

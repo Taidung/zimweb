@@ -1,0 +1,30 @@
+{
+  "project": "ZIM WEB",
+  "governance_mission": "ZIM-MASTER-AGENT-GOVERNANCE",
+  "operating_mode": "permanent_autonomous_9_agent_team",
+  "git_branch": "main",
+  "last_pushed_commit": "4267585",
+  "cloud_stack": {
+    "supabase_project_id": "nyljdgkmmfuthfioyscx",
+    "render_backend_url": "https://zimweb-oww3.onrender.com",
+    "vercel_preview_url": "https://zimweb-p05ymwcc9-nguyenxuanquang230504-2304.vercel.app",
+    "production_deployed": false,
+    "cost_budget_vnd": 0
+  },
+  "verified_baselines": {
+    "backend_pytest": "254/254 PASS (+ 354/354 AI, 6-Agent 180-case, IELTS Tutor 120-case, Self-Audit 80-case & Governance PASS)",
+    "frontend_vitest": "36/36 PASS",
+    "frontend_next_build": "20/20 static routes PASS",
+    "chromadb_curated_chunks": 1061,
+    "supabase_rls_tables": "61/61 enabled"
+  },
+  "pending_user_approvals": [
+    "Commit, push to origin/main, and deploy Vercel Preview for ZIM-AUTONOMOUS-SELF-IMPROVEMENT-AND-AGENT-INTELLIGENCE-01 (6-Product-Agent Suite + 180-case Golden Dataset)"
+  ],
+  "next_roadmap_tasks": [
+    "Owner interactive login walkthrough using reports/REAL_ACCOUNT_USER_HANDOVER.md",
+    "Commit & deploy Vercel Preview upon Owner approval",
+    "Run live Preview E2E regression after deploy",
+    "Verify live notification/email delivery after credential rotation"
+  ]
+}

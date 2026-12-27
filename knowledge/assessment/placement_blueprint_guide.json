@@ -1,0 +1,33 @@
+{
+  "pack_id": "ZIM-ASSESSMENT-BLUEPRINT-GUIDE-V1",
+  "version": "1.0.0",
+  "last_reviewed_date": "2026-11-26",
+  "domain": "IELTS_ACADEMIC",
+  "blueprint_code": "BP-QUICK-30M-V1",
+  "entries": [
+    {
+      "id": "ASSESS-PLACEMENT-30M-OVERVIEW",
+      "category": "PLACEMENT_BLUEPRINT",
+      "applicable_band": "0.0-7.5+",
+      "skill": "all",
+      "section": "Cấu trúc Bài Kiểm tra Trình độ Đầu vào 30 phút (BP-QUICK-30M-V1)",
+      "source_reference": "ZIM WEB Diagnostic Blueprint BP-QUICK-30M-V1 (/placement & assessment_engine.py)",
+      "verification_status": "VERIFIED",
+      "version": "1.0.0",
+      "last_reviewed_date": "2026-11-26",
+      "content": "Bài Kiểm tra Trình độ Đầu vào miễn phí trên ZIM WEB (/placement, mã khung đề BP-QUICK-30M-V1) kéo dài 30 phút và đánh giá 4 hợp phần chẩn đoán trực tuyến: (1) Listening Comprehension — 6 phút (nhận diện thông tin chi tiết và hội thoại học thuật; lưu ý bản hiện hành hiển thị ngữ cảnh hội thoại dạng văn bản theo ISSUE-015); (2) Reading Comprehension — 7 phút (đọc hiểu học thuật, phân tích ý chính và suy luận True/False/Not Given); (3) Grammar & Vocabulary — 9 phút (kiểm tra cấu trúc câu phức, giới từ học thuật và collocations theo khung CEFR/IELTS); (4) Writing Diagnostic Mini-Task — 8 phút (viết đoạn lập luận học thuật ngắn khoảng 80–120 từ để đánh giá khả năng triển khai ý, từ vựng và độ chính xác ngữ pháp)."
+    },
+    {
+      "id": "ASSESS-PLACEMENT-HONESTY-LIMITS",
+      "category": "ASSESSMENT_TRANSPARENCY",
+      "applicable_band": "0.0-8.5",
+      "skill": "all",
+      "section": "Phạm vi Điểm Chẩn đoán (Indicative Band) & Giới hạn Kỹ năng Speaking",
+      "source_reference": "Quy chuẩn Đánh giá Chẩn đoán ZIM WEB (VERIFICATION_MATRIX.md)",
+      "verification_status": "VERIFIED",
+      "version": "1.0.0",
+      "last_reviewed_date": "2026-11-26",
+      "content": "Kết quả bài Placement Test 30 phút cung cấp Band ước tính tham khảo (Indicative Diagnostic Band, làm tròn bậc 0.5) kèm phân tích điểm mạnh/yếu và gợi ý lộ trình khóa học phù hợp trong 6 khóa chính thức của ZIM WEB. Giới hạn minh bạch: (1) Kỹ năng Speaking hiện KHÔNG chấm tự động trong bài nhanh 30 phút (hiển thị trạng thái NOT_ASSESSED — cần buổi phỏng vấn trực tiếp 1-1 cùng giảng viên để xác thực phát âm và độ trôi chảy); (2) Điểm chẩn đoán phục vụ xếp lớp nội bộ tại ZIM WEB, không thay thế điểm thi IELTS chính thức."
+    }
+  ]
+}

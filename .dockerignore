@@ -1,0 +1,15 @@
+.git
+.env
+.env.*
+!.env.deployment.example
+frontend/
+reports/
+backups/
+scratch/
+supabase/.temp/
+.agent/
+data/chroma/
+__pycache__/
+*.pyc
+.pytest_cache/
+node_modules/

@@ -1,0 +1,56 @@
+{
+  "pack_id": "ZIM-PRODUCT-ADMISSION-PACK-V1",
+  "version": "1.0.0",
+  "last_reviewed_date": "2026-11-26",
+  "domain": "PRODUCT_AND_ADMISSION",
+  "entries": [
+    {
+      "id": "PROD-PRICING-DUAL-01",
+      "category": "PRICING_MODEL",
+      "applicable_band": "0.0-7.5+",
+      "skill": "all",
+      "section": "Chính sách Học phí Kép (Hybrid vs AI Self-Study)",
+      "source_reference": "Danh mục Khóa học Chính thức ZIM WEB (/courses) & business_operations_service",
+      "verification_status": "VERIFIED",
+      "version": "1.0.0",
+      "last_reviewed_date": "2026-11-26",
+      "content": "Mỗi khóa học chính thức trên ZIM WEB công bố minh bạch 2 hình thức học tập với mức phí tính bằng đồng Việt Nam (VNĐ): (1) Lớp Hybrid tương tác trực tiếp cùng Giảng viên (sĩ số tinh gọn tối đa 8 học viên/lớp cho lộ trình trọng tâm, chấm chữa chuyên sâu Writing & Speaking kết hợp hệ thống AI 24/7) — áp dụng mức học phí tiêu chuẩn niêm yết; (2) Lộ trình AI Self-Study (Tự học có định hướng AI) — tiết kiệm đúng 50% so với học phí Hybrid niêm yết, phù hợp học viên tự chủ thời gian."
+    },
+    {
+      "id": "PROD-VOUCHER-WELCOME10",
+      "category": "VOUCHER_POLICY",
+      "applicable_band": "0.0-7.5+",
+      "skill": "all",
+      "section": "Quy định Mã ưu đãi Học viên mới (WELCOME10)",
+      "source_reference": "Chính sách Ưu đãi Thành viên mới ZIM WEB (public.vouchers)",
+      "verification_status": "VERIFIED",
+      "version": "1.0.0",
+      "last_reviewed_date": "2026-11-26",
+      "content": "Tài khoản học viên đăng ký mới trên ZIM WEB được cấp tối đa 01 mã ưu đãi thành viên mới (WELCOME10 / WELCOME10-XXXXXX) giảm trực tiếp 10% trên học phí của hình thức đã chọn (áp dụng cho cả Hybrid hoặc AI Self-Study thuộc danh mục khóa học đủ điều kiện). Điều kiện bắt buộc: (1) Hiệu lực trong vòng 7 ngày kể từ thời điểm cấp; (2) Chỉ sử dụng 01 lần duy nhất cho 01 đơn đăng ký khóa học; (3) Không cộng dồn nhiều mã voucher trên cùng một đơn hàng; (4) Hệ thống tự động tính toán và khóa mức giá cuối cùng phía máy chủ khi tạo đơn."
+    },
+    {
+      "id": "PROD-ENROLLMENT-FLOW-01",
+      "category": "REGISTRATION_AND_PAYMENT",
+      "applicable_band": "0.0-7.5+",
+      "skill": "all",
+      "section": "Quy trình Kiểm tra Đầu vào, Đăng ký & Xác nhận Học phí",
+      "source_reference": "Quy trình Tuyển sinh & Thanh toán ZIM WEB (BUSINESS_WORKFLOWS.md)",
+      "verification_status": "VERIFIED",
+      "version": "1.0.0",
+      "last_reviewed_date": "2026-11-26",
+      "content": "Quy trình đăng ký chuẩn tại ZIM WEB gồm 4 bước: Bước 1 — Làm bài Kiểm tra trình độ miễn phí 30 phút tại /placement (không bắt buộc đăng nhập trước) hoặc đối chiếu band hiện tại; Bước 2 — Chọn khóa học và hình thức học (Hybrid hoặc AI Self-Study) tại /courses; Bước 3 — Đăng ký/Đăng nhập tài khoản để áp dụng mã ưu đãi thành viên mới 10% (nếu còn hiệu lực 7 ngày); Bước 4 — Tạo đơn đăng ký (trạng thái ban đầu PENDING) và hoàn tất đối soát thanh toán để kích hoạt quyền học tập. Lưu ý quản trị: Mọi phản hồi từ Trợ lý AI chỉ mang tính tư vấn thông tin, tuyệt đối không phải là biên lai hay xác nhận hoàn tất giao dịch thanh toán."
+    },
+    {
+      "id": "PROD-HONESTY-NO-GUARANTEE",
+      "category": "ACADEMIC_INTEGRITY",
+      "applicable_band": "0.0-8.5",
+      "skill": "all",
+      "section": "Nguyên tắc Minh bạch Học thuật — Không cam kết bao đỗ & Không cấp bằng IELTS",
+      "source_reference": "Quy chuẩn Đạo đức Học thuật ZIM WEB",
+      "verification_status": "VERIFIED",
+      "version": "1.0.0",
+      "last_reviewed_date": "2026-11-26",
+      "content": "ZIM WEB là nền tảng đào tạo và luyện thi IELTS học thuật; đơn vị KHÔNG tổ chức kỳ thi IELTS chính thức và KHÔNG cấp chứng chỉ IELTS quốc tế (chứng chỉ IELTS chỉ do các đơn vị khảo thí được ủy quyền như IDP hoặc British Council cấp). Đồng thời, ZIM WEB không đưa ra các tuyên bố 'bao đỗ 100%' hay đảm bảo điểm số vô điều kiện; kết quả thực tế phụ thuộc vào điểm xuất phát, mức độ hoàn thành bài tập hàng tuần và sự phối hợp giữa học viên với giảng viên."
+    }
+  ]
+}

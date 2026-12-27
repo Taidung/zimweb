@@ -1,0 +1,11 @@
+# 13 — GAP REGISTER & REMAINING RISKS
+
+| Gap ID | Mô tả thực tế (đã xác minh lại từ source code) | Mức độ | Trạng thái | Hướng xử lý tiếp theo |
+| :--- | :--- | :---: | :---: | :--- |
+| **GAP-01** | `frontend/src/lib/data-service.ts` có 13 sai lệch request contract (`422` khi gọi `createCourse`, `createLesson`, `createAdminQuestion`, `saveLessonPlan`, `createAdminClass` `days_of_week` vs `days`, `joinClassWaitlist`) + fallback pilot hardcoded. | P1 | `OPEN` | Đồng bộ từng DTO trong `data-service.ts` khớp 100% với `models.py` & viết integration test. |
+| **GAP-02** | `BoundedConversationManager` (`product_agents_suite.py`) vẫn ghi SQLite local `data/agent_conversations.sqlite3`, chưa nối `public.agent_chat_sessions`/`agent_chat_messages` (`202611280001`). | P1 | `OPEN` | Thêm `supabase` mode cho `BoundedConversationManager` tương tự `ActivationService`. |
+| **GAP-05** | `POST /api/v1/agents/invoke` đạt chuẩn; `POST /api/v1/agents/execute` đã vá 3 lỗ hổng P0 (`answer_key`, `assigned_class_ids`, `has_audio`), nhưng vẫn nhận `student_ctx`/`skill_records`/`ops_snapshot` cho role hợp lệ. | P1 | `PARTIALLY_CLOSED` | Hydrate `student_ctx`/`skill_records`/`ops_snapshot` từ DB server-side và hợp nhất qua `MultiAgentCore`. |
+| **GAP-06** | Speaking pronunciation vẫn là `NOT_ASSESSED` khi không có `audio_url`/`audio_storage_path`; đã chặn spoof `has_audio=True` trong `app.py`. | P2 | `MITIGATED` | Tích hợp acoustic scorer khi có dịch vụ được phê duyệt. |
+| **GAP-07** | Full `pytest tests/ -q` bị treo >300s sau ~69% với 2 failures (`F...F` ~55%) khi đụng test legacy/live Gemini. | P1 | `OPEN` | Tách marker `@pytest.mark.live` cho test gọi mạng Gemini/Supabase và fix 2 failure ~55%. |
+| **GAP-08 / Rule 3.7** | `_filter_eligible_open_classes` đạt Rule 3.7, nhưng `scheduling_service.list_available_classes` hardcode `CANONICAL_FOUR_SKILLS` và `CreateClassRequest` cho phép `max_students <= 50`. | P1 | `OPEN` | Ràng buộc `max_students <= 8` trong `models.py`/`scheduling_service.py` và kiểm tra skill thực tế. |
+| **GAP-09 / Cloud Activation** | Migration `202612010001_student_activation_codes.sql` chưa được apply lên QA Supabase; Preview & Live Browser E2E chưa chạy. | P1 | `BLOCKED` | Tạo Supabase QA branch/project cô lập, apply migration, sau đó chạy Playwright E2E trên Preview. |

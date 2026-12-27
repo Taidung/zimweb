@@ -1,0 +1,80 @@
+{
+  "pack_id": "ZIM-IELTS-STRATEGIES-AND-RUBRICS-V1",
+  "version": "1.0.0",
+  "last_reviewed_date": "2026-11-26",
+  "domain": "IELTS_ACADEMIC",
+  "entries": [
+    {
+      "id": "IELTS-WRT-TASK2-CORE",
+      "category": "WRITING_STRATEGY",
+      "applicable_band": "4.5-7.5+",
+      "skill": "writing",
+      "section": "Writing Task 2 — Cấu trúc 4 đoạn & 4 Tiêu chí Chấm điểm (TR, CC, LR, GRA)",
+      "source_reference": "IELTS Writing Masterclass 8.5 (doc_53733ef5225704ef) & Public IELTS Writing Band Descriptors",
+      "verification_status": "VERIFIED",
+      "version": "1.0.0",
+      "last_reviewed_date": "2026-11-26",
+      "content": "Bài thi IELTS Writing Task 2 yêu cầu tối thiểu 250 từ trong khoảng 40 phút (chiếm 2/3 trọng số điểm Writing) và được đánh giá đồng đều qua 4 tiêu chí: (1) Task Response (TR) — trả lời đầy đủ mọi vế của đề bài, giữ lập trường (position) xuyên suốt và phát triển luận điểm bằng lý giải + ví dụ cụ thể, tránh học thuộc khuôn mẫu sáo rỗng; (2) Coherence and Cohesion (CC) — tổ chức bố cục 4 đoạn rõ ràng (Introduction: Paraphrase đề + Thesis Statement; Body 1 & Body 2: mỗi đoạn 1 luận điểm trung tâm mở đầu bằng Topic Sentence -> Explain -> Example -> Link; Conclusion: tóm lược quan điểm không thêm ý mới), dùng từ nối tự nhiên không máy móc; (3) Lexical Resource (LR) — sử dụng collocations học thuật đúng ngữ cảnh, hạn chế lặp từ và lỗi chính tả; (4) Grammatical Range and Accuracy (GRA) — kết hợp linh hoạt câu đơn và câu phức (mệnh đề quan hệ, mệnh đề nhượng bộ although/while, câu điều kiện) với tỷ lệ câu không lỗi cao."
+    },
+    {
+      "id": "IELTS-WRT-TASK1-CORE",
+      "category": "WRITING_STRATEGY",
+      "applicable_band": "4.5-7.5+",
+      "skill": "writing",
+      "section": "Writing Task 1 Academic — Overview & Chọn lọc Số liệu (TA, CC, LR, GRA)",
+      "source_reference": "IELTS Writing Masterclass 8.5 (doc_53733ef5225704ef) & Public IELTS Task 1 Descriptors",
+      "verification_status": "VERIFIED",
+      "version": "1.0.0",
+      "last_reviewed_date": "2026-11-26",
+      "content": "IELTS Academic Writing Task 1 yêu cầu tối thiểu 150 từ trong 20 phút để tóm tắt biểu đồ/quy trình/bản đồ khách quan (không nêu ý kiến cá nhân). Để đạt Band 6.0+, bài viết bắt buộc phải có đoạn Overview nêu rõ 2–3 xu hướng tổng quát hoặc điểm nổi bật nhất mà không nhồi nhét số liệu chi tiết; hai đoạn thân bài nhóm số liệu có tính so sánh (grouping & contrasting) thay vì liệt kê tuần tự từng mốc."
+    },
+    {
+      "id": "IELTS-LIS-WEAKNESS-CORE",
+      "category": "LISTENING_STRATEGY",
+      "applicable_band": "3.5-7.5+",
+      "skill": "listening",
+      "section": "Chiến lược Cải thiện Kỹ năng Listening — Xử lý Bẫy Distractors, Paraphrase & 4 Parts",
+      "source_reference": "IELTS Vocabulary Masterclass 8.5 Listening & Reading (doc_ef06ca54c5dd3c9e) & ZIM Curriculum Module Listening",
+      "verification_status": "VERIFIED",
+      "version": "1.0.0",
+      "last_reviewed_date": "2026-11-26",
+      "content": "Khi đang yếu IELTS Listening, người học cần khắc phục theo 4 bước trọng tâm tương ứng với nguyên nhân mất điểm phổ biến: (1) Dự đoán loại từ & ngữ cảnh trước khi băng chạy (Pre-listening prediction): gạch chân từ khóa cố định (tên riêng, con số) và từ khóa dễ bị paraphrase, xác định chỗ trống cần danh từ số ít/nhiều, động từ hay số liệu để không mất điểm chính tả (spelling/plural -s); (2) Nhận diện bẫy tự sửa thông tin (Signposting & Self-correction distractors): trong Part 1 & Part 3, người nói thường nêu một phương án rồi đổi ý bằng 'Actually', 'Sorry, I meant...', 'However', 'On second thoughts'; (3) Luyện từ đồng nghĩa theo cụm (Lexical Paraphrasing) cho Part 2 & Part 3 Multiple Choice / Matching thay vì bắt từ giống hệt (word-matching); (4) Ghi chú theo tín hiệu chuyển ý (Discourse markers: 'Moving on to...', 'A major drawback is...') cho bài giảng học thuật Part 4, kết hợp phương pháp Nghe chép chính tả có chọn lọc (Targeted Dictation) và đối chiếu Transcript để lập Sổ tay lỗi sai (Mistake Vault)."
+    },
+    {
+      "id": "IELTS-RDG-TFNG-AND-HEADINGS",
+      "category": "READING_STRATEGY",
+      "applicable_band": "4.0-7.5+",
+      "skill": "reading",
+      "section": "Chiến lược Reading — Phân biệt False vs Not Given, Matching Headings & Quản lý 60 phút",
+      "source_reference": "IELTS Vocabulary Masterclass 8.5 Book 1 (doc_ce1986f1988b1704) & ZIM Reading Methodology",
+      "verification_status": "VERIFIED",
+      "version": "1.0.0",
+      "last_reviewed_date": "2026-11-26",
+      "content": "Trong IELTS Academic Reading (3 passages, 40 câu, 60 phút — phân bổ chuẩn 15–20–25 phút): (1) Với dạng True/False/Not Given (hoặc Yes/No/Not Given): chọn TRUE khi thông tin trong câu hỏi khớp ngữ nghĩa (thường qua từ đồng nghĩa) với bài đọc; chọn FALSE khi bài đọc khẳng định thông tin TRÁI NGƯỢC trực tiếp với mệnh đề câu hỏi; chọn NOT GIVEN khi không có đủ bằng chứng trong văn bản để xác nhận hay bác bỏ mối quan hệ được hỏi (tuyệt đối không suy diễn ngoài văn bản); (2) Với Matching Headings: đọc nắm ý chính toàn đoạn (tránh chỉ đọc câu đầu rồi bắt từ lặp bề mặt), đối chiếu với tiêu đề bao quát nhất; (3) Kết hợp Skimming (nắm cấu trúc đoạn) và Scanning (định vị tên riêng, mốc năm, thuật ngữ) cùng đối chiếu cụm đồng nghĩa."
+    },
+    {
+      "id": "IELTS-SPK-PPF-AND-RUBRIC",
+      "category": "SPEAKING_STRATEGY",
+      "applicable_band": "4.0-7.5+",
+      "skill": "speaking",
+      "section": "Speaking Part 1-2-3 — Khung triển khai PPF & 4 Tiêu chí (FC, LR, GRA, Pronunciation)",
+      "source_reference": "IELTS Speaking Master Plan (doc_a92fbb2f6e35acb9)",
+      "verification_status": "VERIFIED",
+      "version": "1.0.0",
+      "last_reviewed_date": "2026-11-26",
+      "content": "Bài thi IELTS Speaking chấm theo 4 tiêu chí: Fluency and Coherence (FC), Lexical Resource (LR), Grammatical Range and Accuracy (GRA), và Pronunciation (P). Với Part 2 (Cue Card nói 2 phút), chiến thuật Past–Present–Future (PPF) trong IELTS Speaking Master Plan giúp duy trì mạch nói tự nhiên mà không bị bí ý: mở đầu bằng bối cảnh quá khứ (Past context), mô tả chi tiết trải nghiệm/đặc điểm hiện tại (Present details & feelings), và mở rộng sang dự định hoặc tác động tương lai (Future reflection), đồng thời tự nhiên kích hoạt đa dạng thì động từ cho tiêu chí GRA. Lưu ý: khi chấm chữa qua văn bản chép lời (transcript), hệ thống AI chỉ đánh giá sơ bộ FC, LR và GRA; tiêu chí Pronunciation cần tệp ghi âm và nhận xét trực tiếp từ giảng viên."
+    },
+    {
+      "id": "IELTS-VOCAB-GRAMMAR-CORE",
+      "category": "VOCABULARY_AND_GRAMMAR",
+      "applicable_band": "4.0-8.0",
+      "skill": "general",
+      "section": "Phương pháp Nâng cấp Collocations & Độ chính xác Ngữ pháp Học thuật",
+      "source_reference": "IELTS Collocations Masterclass (doc_93fb56111b30a132) & IELTS Grammar Masterclass 8.5 (doc_8fef7816bc7064b2)",
+      "verification_status": "VERIFIED",
+      "version": "1.0.0",
+      "last_reviewed_date": "2026-11-26",
+      "content": "Để nâng điểm Lexical Resource và Grammatical Range & Accuracy từ Band 5.5 lên 6.5+, người học nên học từ vựng theo cụm cố định (verb + noun collocations, academic noun phrases) gắn với chủ đề thường gặp (Education, Environment, Technology, Health) thay vì học từ đơn lẻ rời rạc, và ưu tiên viết câu phức rõ nghĩa, đúng dấu câu (tránh lỗi run-on sentences, comma splices và sai sự hòa hợp chủ ngữ - động từ) trước khi thử cấu trúc đảo ngữ phức tạp."
+    }
+  ]
+}

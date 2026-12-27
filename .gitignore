@@ -1,0 +1,51 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.log
+
+# Environment and secrets
+.env
+.env.local
+.env.*.local
+
+# Local AI data & Backups
+data/chroma/
+backups/
+reports/
+!reports/.gitkeep
+scratch/
+
+# Vercel & Frontend Tooling
+.vercel
+frontend/.vercel
+tsconfig.tsbuildinfo
+*.tsbuildinfo
+test-results/
+playwright-report/
+.lighthouseci/
+
+# Frontend & Build Artifacts (Future)
+node_modules/
+.next/
+out/
+dist/
+build/
+
+# Local runtime & CLI temp artifacts
+data/*.sqlite3
+.agent/harness/logs/
+supabase/.temp/
+
+
+# Copyrighted IELTS source books and data packs containing their extracted text (share privately)
+IELTS 8.5/
+data/*.jsonl.gz
+data/extraction_report.json
+
+# Local AI-agent tooling (not needed to run the app)
+.agents/
+.agent/
+.azure/
+.github/agents/

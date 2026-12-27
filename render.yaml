@@ -1,0 +1,25 @@
+services:
+  - type: web
+    name: zimweb-backend
+    env: docker
+    dockerfilePath: Dockerfile
+    plan: free
+    region: oregon
+    healthCheckPath: /healthz
+    envVars:
+      - key: ENVIRONMENT
+        value: preview
+      - key: PAYMENT_MODE
+        value: simulation
+      - key: CHROMA_PERSIST_DIR
+        value: /app/data/chroma
+      - key: CHROMA_COLLECTION
+        value: zimweb_ielts_knowledge_local
+      - key: NEXT_PUBLIC_SUPABASE_URL
+        sync: false
+      - key: NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
+        sync: false
+      - key: SUPABASE_SECRET_KEY
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
