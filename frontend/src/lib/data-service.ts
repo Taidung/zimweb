@@ -1051,9 +1051,9 @@ export async function sendAuthorizedAdminTestEmail(payload?: {
   orderCode?: string;
 }): Promise<any> {
   return await apiClient.post("/api/v1/admin/email-outbox/send-test", {
-    recipient_email: payload?.recipientEmail || "quangdz230504@gmail.com",
+    recipient_email: payload?.recipientEmail || "",
     event_type: payload?.eventType || "PAYMENT_CONFIRMATION",
-    student_name: "Nguyễn Xuân Quang (Test Account)",
+    student_name: "Học viên kiểm thử",
     order_code: payload?.orderCode || `ZIM-TEST-114-${Date.now().toString().slice(-4)}`,
     allow_live_smtp: true,
   });

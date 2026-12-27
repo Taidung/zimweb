@@ -2112,7 +2112,9 @@ class BusinessOperationsService:
 
     @staticmethod
     def compute_webhook_signature(order_code: str, amount: int, transaction_ref: str, status: str) -> str:
-        secret = os.getenv("PAYMENT_WEBHOOK_SECRET", "zimweb-sandbox-webhook-secret")
+        secret = os.getenv("PAYMENT_WEBHOOK_SECRET", "").strip()
+        if not secret:
+            raise PermissionError("PAYMENT_WEBHOOK_SECRET is not configured; webhook rejected.")
         message = f"{order_code}|{amount}|{transaction_ref}|{status}".encode("utf-8")
         return hmac.new(secret.encode("utf-8"), message, hashlib.sha256).hexdigest()
 

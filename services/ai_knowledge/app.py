@@ -378,7 +378,7 @@ def health():
     }
 
 @app.post("/knowledge/ingest")
-def ingest():
+def ingest(current_user: UserProfile = Depends(require_admin)):
     return ingest_all()
 
 @app.post("/knowledge/retrieve")
@@ -3199,7 +3199,7 @@ class AdminPaymentSimulationRequest(BaseModel):
 
 
 class AdminTestEmailDispatchRequest(BaseModel):
-    recipient_email: str = "quangdz230504@gmail.com"
+    recipient_email: str = ""
     event_type: str = "PAYMENT_CONFIRMATION"
     student_name: str = "Nguyễn Xuân Quang (Test Account)"
     order_code: str = "ZIM-TEST-114"
@@ -3459,7 +3459,7 @@ def admin_list_email_outbox_endpoint(
 @app.post("/api/v1/admin/email-outbox/preview", tags=["Transactional Email Outbox"])
 def admin_preview_email_template_endpoint(
     event_type: str = "PAYMENT_CONFIRMATION",
-    recipient_email: str = "quangdz230504@gmail.com",
+    recipient_email: str = "",
     student_name: str = "Nguyễn Xuân Quang",
     is_test: bool = True,
     current_user: UserProfile = Depends(require_admin),
@@ -3487,16 +3487,16 @@ def admin_send_authorized_test_email_endpoint(
     req: AdminTestEmailDispatchRequest,
     current_user: UserProfile = Depends(require_admin),
 ):
-    """Dispatches clearly labeled test email strictly to authorized `quangdz230504@gmail.com`."""
+    """Dispatches clearly labeled test email strictly to an address in `AUTHORIZED_TEST_EMAILS`."""
     from .email_notification_service import AUTHORIZED_LIVE_TEST_RECIPIENTS
 
-    norm = req.recipient_email.strip().lower()
+    norm = req.recipient_email.strip().lower() or next(iter(sorted(AUTHORIZED_LIVE_TEST_RECIPIENTS)), "")
     if norm not in AUTHORIZED_LIVE_TEST_RECIPIENTS:
         raise HTTPException(
             status_code=403,
             detail={
                 "error_code": "UNAUTHORIZED_TEST_EMAIL_RECIPIENT",
-                "message": "Chỉ cho phép gửi email kiểm thử thật tới địa chỉ được Product Owner ủy quyền (quangdz230504@gmail.com).",
+                "message": "Chỉ cho phép gửi email kiểm thử thật tới địa chỉ được khai báo trong AUTHORIZED_TEST_EMAILS.",
             },
         )
     idem = f"authorized-test:{norm}:{req.order_code}"

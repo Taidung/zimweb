@@ -1334,3 +1334,11 @@
 ## [2026-12-27] Tối giản thư mục dự án
 - Chuyển (không xóa) báo cáo, tài liệu, test, script, bản sao lưu, PDF nguồn và công cụ agent sang `D:\zimwweb\zimwweb_luu_tru`. Các liên kết tài liệu trong `AGENTS.md` trỏ tới file đã chuyển sẽ không mở được.
 - `VERIFIED` sau khi chuyển: backend `/healthz`, `/readyz`, danh mục khóa học và truy vấn RAG trả 200; `next build` 22/22 trang; các trang chính trả 200. Chưa thử đăng nhập và chat AI; chưa chạy bộ test.
+
+## [2026-12-27] Chuyển sang Supabase của Taidung và vá bảo mật
+- Project mới `znmwlfbomdzmzwhlbpfa` (Free, Singapore): 10 migration, 66/66 bảng bật RLS, dữ liệu mẫu tạo từ script seed, không chép từ database cũ.
+- Vá: token test và header `X-User-*` chỉ nhận khi đặt `ALLOW_DEV_AUTH_HEADERS=true` ở local; webhook từ chối khi thiếu `PAYMENT_WEBHOOK_SECRET`; `/knowledge/ingest` cần quyền admin.
+- Gỡ URL, email và ID của tài khoản cũ khỏi code; email cấu hình qua biến môi trường.
+- `VERIFIED`: đăng nhập 3 vai trò, các tab demo, chat, 4 kiểm tra bảo mật trả 401, `tsc` 0 lỗi. Bộ pytest lưu trữ chưa chạy lại; test dùng header giả cần `ALLOW_DEV_AUTH_HEADERS=true`.
+- Còn lại: khóa Gemini, Gmail SMTP, Render và Vercel.
+- Phát hiện và sửa: migration cũ chặn `course_orders.payment_status = PENDING/PAID`, khiến database mới không tạo được đơn. Thêm `202612270001_course_orders_payment_status_alignment.sql`. `VERIFIED` qua API: tài khoản mới, tạo đơn, Sim PAID, cấp mã, mở khóa.

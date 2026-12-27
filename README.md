@@ -4,12 +4,10 @@ Nền tảng học IELTS có AI hỗ trợ: thi đầu vào 30 phút, gợi ý k
 
 **Công nghệ:** Next.js 15, FastAPI, Supabase (PostgreSQL), ChromaDB, Google Gemini.
 
-## Chọn cách chạy
+## Cần xin trưởng nhóm trước
 
-| Bạn cần | Cách chạy | File cần xin trưởng nhóm |
-|---|---|---|
-| Xem và sửa giao diện | [Cách 1](#cách-1-chỉ-chạy-giao-diện) | Khóa public của Supabase |
-| Sửa cả backend, AI | [Cách 2](#cách-2-chạy-cả-backend) | `.env.local` và thư mục `data/chroma` |
+- File `.env.local` cho thư mục gốc và `frontend\.env.local`
+- Thư mục `data\chroma`
 
 Các file này không có trên GitHub, nên chỉ clone về thì chưa chạy được.
 
@@ -30,29 +28,7 @@ cd zimweb\frontend
 npm.cmd ci
 ```
 
-## Cách 1: Chỉ chạy giao diện
-
-Giao diện chạy trên máy bạn, backend dùng bản đã deploy trên Render.
-
-1. Tạo file `frontend\.env.local`:
-
-   ```
-   NEXT_PUBLIC_API_URL=https://zimweb-us.onrender.com
-   NEXT_PUBLIC_SUPABASE_URL=https://nyljdgkmmfuthfioyscx.supabase.co
-   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=<xin trưởng nhóm>
-   ```
-
-2. Chạy trong thư mục `frontend`:
-
-   ```powershell
-   npm.cmd run dev
-   ```
-
-3. Mở http://localhost:3000
-
-Backend trên Render tự ngủ khi không có người dùng, nên lần tải đầu có thể mất khoảng 30 giây hoặc hơn.
-
-## Cách 2: Chạy cả backend
+## Chạy project
 
 ### Chuẩn bị một lần
 
@@ -63,7 +39,7 @@ Backend trên Render tự ngủ khi không có người dùng, nên lần tải 
 
    ```
    NEXT_PUBLIC_API_URL=http://localhost:8000
-   NEXT_PUBLIC_SUPABASE_URL=https://nyljdgkmmfuthfioyscx.supabase.co
+   NEXT_PUBLIC_SUPABASE_URL=<xin trưởng nhóm>
    NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=<xin trưởng nhóm>
    ```
 
@@ -85,7 +61,6 @@ Backend trên Render tự ngủ khi không có người dùng, nên lần tải 
 Cửa sổ 1, backend, chạy ở **thư mục gốc**:
 
 ```powershell
-$env:CHROMA_COLLECTION = "zimweb_ielts_knowledge_local"
 .venv\Scripts\python.exe -m uvicorn services.ai_knowledge.app:app --port 8000
 ```
 
@@ -97,7 +72,7 @@ npm.cmd run dev
 
 Kiểm tra backend tại http://localhost:8000/healthz, rồi mở http://localhost:3000. Bấm `Ctrl + C` ở từng cửa sổ để dừng.
 
-> **Cẩn thận:** cả hai cách đều dùng database thật trên Supabase. Thêm, sửa, xóa trong trang quản trị sẽ thay đổi dữ liệu thật.
+> **Cẩn thận:** cả nhóm dùng chung một database trên Supabase. Thêm, sửa, xóa trong trang quản trị sẽ ảnh hưởng tới mọi người.
 
 ## Lỗi thường gặp
 
@@ -106,7 +81,7 @@ Kiểm tra backend tại http://localhost:8000/healthz, rồi mở http://localh
 | `npm` hoặc `uv` không được nhận diện | Đóng hẳn PowerShell hoặc VS Code rồi mở lại |
 | Đăng nhập không được | Kiểm tra khóa Supabase trong `frontend\.env.local`, rồi chạy lại `npm.cmd run dev` |
 | Backend báo thiếu cấu hình | Chạy lệnh ở thư mục gốc, nơi có `.env.local` |
-| AI không tìm thấy tài liệu | Kiểm tra `data\chroma` và dòng `$env:CHROMA_COLLECTION` |
+| AI không tìm thấy tài liệu | Kiểm tra `data\chroma` và `CHROMA_COLLECTION=zimweb_ielts_knowledge_local` trong `.env.local` |
 | Cổng 3000 hoặc 8000 đang bận | Tắt cửa sổ đang chạy bản cũ |
 
 ## Cấu trúc thư mục

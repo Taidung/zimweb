@@ -6,7 +6,7 @@ export const ENV = {
   isProduction: process.env.NODE_ENV === "production",
   isDevelopment: process.env.NODE_ENV === "development",
   apiUrl: process.env.NEXT_PUBLIC_API_URL || (typeof window !== "undefined" ? window.location.origin : "http://localhost:8000"),
-  supabaseUrl: process.env.NEXT_PUBLIC_SUPABASE_URL || "https://nyljdgkmmfuthfioyscx.supabase.co",
+  supabaseUrl: process.env.NEXT_PUBLIC_SUPABASE_URL || "",
   supabaseAnonKey: process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || "",
 };
 

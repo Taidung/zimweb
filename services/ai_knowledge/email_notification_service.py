@@ -20,7 +20,7 @@ Implements Rule 6 (Custom Email Confirmation & Notification Workflow):
 4. Strict safety gates:
    - NEVER logs or prints passwords, secret keys, or OTP tokens.
    - NEVER sends real external test emails to synthetic `@gmail.com` addresses; live external
-     test dispatch is restricted to explicitly authorized recipients (`quangdz230504@gmail.com`).
+     test dispatch is restricted to explicitly authorized recipients (env `AUTHORIZED_TEST_EMAILS`).
 """
 
 from __future__ import annotations
@@ -50,7 +50,11 @@ SUPABASE_SERVICE_KEY = os.getenv("SUPABASE_SERVICE_ROLE_KEY") or os.getenv("SUPA
 SUPABASE_ANON_KEY = os.getenv("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY") or os.getenv("NEXT_PUBLIC_SUPABASE_ANON_KEY")
 
 OUTBOX_SETTINGS_KEY = "transactional_email_outbox_v1"
-AUTHORIZED_LIVE_TEST_RECIPIENTS = {"quangdz230504@gmail.com"}
+AUTHORIZED_LIVE_TEST_RECIPIENTS = {
+    e.strip().lower() for e in os.getenv("AUTHORIZED_TEST_EMAILS", "").split(",") if e.strip()
+}
+PORTAL_BASE_URL = os.getenv("PORTAL_BASE_URL", "http://localhost:3000").rstrip("/")
+SUPPORT_EMAIL = os.getenv("SUPPORT_EMAIL", "").strip() or os.getenv("SMTP_USER", "").strip()
 TEST_EMAIL_BANNER = "ZIM WEB — TEST EMAIL — KHÔNG PHẢI XÁC NHẬN THANH TOÁN THẬT"
 MAX_RETRY_COUNT = 3
 
@@ -104,7 +108,7 @@ class EmailNotificationService:
             "direct_app_smtp_configured": direct_ready,
             "direct_smtp_host": direct_host or "smtp.gmail.com (managed in Supabase Auth)",
             "direct_smtp_port": direct_port,
-            "direct_smtp_sender": os.getenv("SMTP_FROM", direct_user or "ZIMweb <nguyenxuanquang230504@gmail.com>"),
+            "direct_smtp_sender": os.getenv("SMTP_FROM", direct_user or "ZIMweb"),
             "supabase_auth_custom_smtp_configured": supabase_auth_smtp_ready,
             "supabase_auth_smtp_host": "smtp.gmail.com",
             "supabase_auth_smtp_port": 587,
@@ -135,8 +139,8 @@ class EmailNotificationService:
         class_name = str(ctx.get("class_name") or "IELTS 5.5–6.5 — Section A")
         timetable = str(ctx.get("timetable_label") or "Thứ Hai • Thứ Tư • Thứ Sáu (19:00–21:00, Asia/Ho_Chi_Minh)")
         teacher_name = str(ctx.get("teacher_name") or "Giảng viên IELTS 8.5+ ZIM WEB")
-        portal_url = str(ctx.get("portal_url") or "https://zimweb-lbi1py70l-nguyenxuanquang230504-2304.vercel.app/portal/student")
-        support_email = "nguyenxuanquang230504@gmail.com"
+        portal_url = str(ctx.get("portal_url") or f"{PORTAL_BASE_URL}/portal/student")
+        support_email = SUPPORT_EMAIL or "ban quản trị ZIM WEB"
         next_step = str(
             ctx.get("next_step")
             or "Đăng nhập Cổng Học viên để xem thời khóa biểu lớp học 4 kỹ năng, bài tập tuần và lộ trình cá nhân hóa."
@@ -337,7 +341,7 @@ class EmailNotificationService:
     ) -> Dict[str, Any]:
         """Triggers real outbound SMTP dispatch through the project's configured Supabase Custom Gmail SMTP.
 
-        Strictly allowed ONLY for `AUTHORIZED_LIVE_TEST_RECIPIENTS` (`quangdz230504@gmail.com`)
+        Strictly allowed ONLY for `AUTHORIZED_LIVE_TEST_RECIPIENTS` (env `AUTHORIZED_TEST_EMAILS`)
         so synthetic `@gmail.com` addresses NEVER generate bounce emails.
         """
         norm_email = recipient_email.strip().lower()
@@ -356,7 +360,7 @@ class EmailNotificationService:
 
         anon_sb = create_client(SUPABASE_URL, SUPABASE_ANON_KEY)
         redirect_url = (
-            "https://zimweb-lbi1py70l-nguyenxuanquang230504-2304.vercel.app/portal/student"
+            f"{PORTAL_BASE_URL}/portal/student"
             f"?test_email=1&order_code={order_code}"
         )
 

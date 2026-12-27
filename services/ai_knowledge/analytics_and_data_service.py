@@ -56,7 +56,7 @@ def get_data_source_registry() -> List[Dict[str, Any]]:
         {
             "source_id": "src_supabase_courses",
             "source_name": "ZIM WEB Official Course Catalog & Classes",
-            "source_url": "supabase://nyljdgkmmfuthfioyscx/public.courses",
+            "source_url": "supabase://project/public.courses",
             "data_category": "REAL_INTERNAL",
             "provider": "Supabase PostgreSQL",
             "license": "Proprietary (ZIM WEB)",

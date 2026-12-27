@@ -1,13 +1,8 @@
-project_id = "nyljdgkmmfuthfioyscx"
+project_id = "znmwlfbomdzmzwhlbpfa"
 
 [auth]
-site_url = "https://zimweb-84agtuz9d-nguyenxuanquang230504-2304.vercel.app"
+site_url = "http://localhost:3000"
 additional_redirect_urls = [
-  "https://*.vercel.app/**",
-  "https://zimweb-84agtuz9d-nguyenxuanquang230504-2304.vercel.app/**",
   "http://localhost:3000/**",
   "http://127.0.0.1:3000/**",
 ]
-
-[auth.email.smtp]
-admin_email = "nguyenxuanquang230504@gmail.com"

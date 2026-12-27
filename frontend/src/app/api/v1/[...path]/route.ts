@@ -9,7 +9,7 @@ import { createClient } from "@supabase/supabase-js";
 export const maxDuration = 30;
 
 const BACKEND_URL = process.env.BACKEND_API_URL || process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
-const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL || "https://nyljdgkmmfuthfioyscx.supabase.co";
+const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL || "";
 const SUPABASE_ANON_KEY = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || "";
 
 function getEdgeSupabase() {

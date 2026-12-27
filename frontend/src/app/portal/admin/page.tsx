@@ -103,6 +103,8 @@ import {
   Mail,
 } from "lucide-react";
 
+const TEST_EMAIL = process.env.NEXT_PUBLIC_TEST_EMAIL || "";
+
 export default function AdminOperationsCenter() {
   return (
     <AuthGuard allowedRoles={["admin"]}>
@@ -392,12 +394,12 @@ function AdminOperationsContent() {
     setSendingTestEmail(true);
     try {
       const res = await sendAuthorizedAdminTestEmail({
-        recipientEmail: "quangdz230504@gmail.com",
+        recipientEmail: TEST_EMAIL,
         eventType: previewEventType,
       });
       setBannerNotice({
         type: "success",
-        text: `Đã xử lý gửi email kiểm thử (${res.status} • Transport: ${res.transport || "OUTBOX"}) tới quangdz230504@gmail.com!`,
+        text: `Đã xử lý gửi email kiểm thử (${res.status} • Transport: ${res.transport || "OUTBOX"}) tới ${TEST_EMAIL || "địa chỉ kiểm thử"}!`,
       });
       await loadEmailOutboxAndPreview(previewEventType);
     } catch (err: any) {
@@ -2896,7 +2898,7 @@ function AdminOperationsContent() {
                     className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-blue-600 hover:bg-blue-500 text-white disabled:opacity-50"
                   >
                     <Mail className="w-3.5 h-3.5" />
-                    {sendingTestEmail ? "Đang gửi test..." : "Gửi Test Email (quangdz230504@gmail.com)"}
+                    {sendingTestEmail ? "Đang gửi test..." : `Gửi Test Email${TEST_EMAIL ? ` (${TEST_EMAIL})` : ""}`}
                   </button>
                 </div>
               }
@@ -2908,7 +2910,7 @@ function AdminOperationsContent() {
                 <strong>
                   SMTP Status: {emailSmtpMeta?.mode || emailVerificationData?.smtp_status || "SUPABASE_CUSTOM_GMAIL_SMTP (smtp.gmail.com:587)"}
                 </strong>{" "}
-                — Người nhận kiểm thử duy nhất được ủy quyền: <strong className="font-mono">quangdz230504@gmail.com</strong> (tự động gắn nhãn{" "}
+                — Người nhận kiểm thử duy nhất được ủy quyền: <strong className="font-mono">{TEST_EMAIL || "chưa cấu hình"}</strong> (tự động gắn nhãn{" "}
                 <code>ZIM WEB — TEST EMAIL — KHÔNG PHẢI XÁC NHẬN THANH TOÁN THẬT</code>; tuyệt đối không gửi ra email giả lập tránh bounce).
               </div>
             </div>

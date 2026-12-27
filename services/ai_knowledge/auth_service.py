@@ -61,6 +61,14 @@ _JWT_CACHE_LOCK = threading.Lock()
 _JWT_CACHE_TTL_SECONDS = 10.0
 
 
+def dev_auth_enabled() -> bool:
+    """Test tokens and X-User-* headers: off unless opted in, and only in local dev/test."""
+    return (
+        os.getenv("ALLOW_DEV_AUTH_HEADERS", "false").strip().lower() == "true"
+        and os.getenv("ENVIRONMENT", "development").strip().lower() in ("development", "test")
+    )
+
+
 def verify_supabase_jwt(token: str) -> Optional[dict]:
     """Attempts to verify JWT against remote Supabase Auth if URL is configured."""
     supabase_url = os.getenv("NEXT_PUBLIC_SUPABASE_URL")
@@ -148,8 +156,8 @@ async def get_current_user(
                     roles=cloud_user.get("roles", ["student"]),
                     auth_token=token,
                 )
-            # Check against deterministic test seed tokens (only in non-production)
-            if os.getenv("ENVIRONMENT", "development").lower() != "production":
+            # Check against deterministic test seed tokens (explicit local opt-in only)
+            if dev_auth_enabled():
                 for uid, udata in SEED_USERS.items():
                     if token == f"token_{uid}":
                         return UserProfile(
@@ -164,12 +172,8 @@ async def get_current_user(
             detail="Invalid, forged, or expired Bearer token.",
         )
 
-    # 2. In-process TestClient Headers ONLY (Strictly blocked on external/TCP HTTP requests unless ALLOW_DEV_AUTH_HEADERS=true)
-    client_host = request.client.host if getattr(request, "client", None) else ""
-    allow_dev_headers = (
-        client_host == "testclient"
-        or os.getenv("ALLOW_DEV_AUTH_HEADERS", "false").strip().lower() == "true"
-    ) and os.getenv("ENVIRONMENT", "development").lower() != "production"
+    # 2. Development headers (explicit local opt-in only)
+    allow_dev_headers = dev_auth_enabled()
 
     dev_user_id = request.headers.get("X-User-Id")
     if allow_dev_headers and dev_user_id:

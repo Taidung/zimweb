@@ -2,7 +2,7 @@
 
 **System Identity:** Antigravity (Google DeepMind)  
 **Operating Workspace:** `D:\quang_nguyen_ptit\zimwweb`  
-**Target Database:** Supabase Cloud (`nyljdgkmmfuthfioyscx`, PostgreSQL 17.12 GA)  
+**Target Database:** Supabase Cloud (`znmwlfbomdzmzwhlbpfa`, PostgreSQL 17.12 GA)  
 **Host Environment:** Windows 11, PowerShell, Python 3.13.2  
 **Authority Hierarchy:** Project Owner (Approval Authority) > ChatGPT (System Architect) > Antigravity (Engineering Agent)
 
@@ -19,7 +19,7 @@ At the beginning of **every new session or turn**, the agent MUST execute the fo
    - [`TASK_QUEUE.md`](file:///D:/quang_nguyen_ptit/zimwweb/TASK_QUEUE.md) (Identifies highest priority `READY` task)
 2. **Inspect Environment & Git:**
    - Run `git status` and `git rev-parse HEAD`. Verify no dirty untracked state or uncommitted user work is discarded.
-   - Confirm active Supabase project ID is `nyljdgkmmfuthfioyscx`.
+   - Confirm active Supabase project ID is `znmwlfbomdzmzwhlbpfa`.
    - Never print, log, or expose secret environment variables.
 3. **Verify Last Handover Checkpoint:**
    - Check the last entry in [`WORKLOG.md`](file:///D:/quang_nguyen_ptit/zimwweb/WORKLOG.md).
