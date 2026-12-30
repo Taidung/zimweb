@@ -50,3 +50,6 @@ data/extraction_report.json
 .agent/
 .azure/
 .github/agents/
+
+# Notes and guides stay on this machine
+*.md
