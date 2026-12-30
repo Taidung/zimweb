@@ -66,6 +66,43 @@ def _normalize_mistake_label(raw_label: str) -> str:
     return txt or "Cấu trúc câu học thuật cần rà soát"
 
 
+def load_student_band_map(client: Any, student_ids: List[str]) -> Dict[str, Dict[str, Optional[float]]]:
+    """Entry and current band per student, using the same rule as the student progress profile:
+    average of teacher-reviewed results, else the stored estimate."""
+    out: Dict[str, Dict[str, Optional[float]]] = {sid: {"entry": None, "current": None} for sid in student_ids}
+    if not client or not student_ids:
+        return out
+    lp_ids: Dict[str, str] = {}
+    for lp in client.table("student_learning_profiles").select("id,user_id,current_estimated_band").in_("user_id", student_ids).execute().data or []:
+        lp_ids[str(lp["id"])] = str(lp["user_id"])
+        if lp.get("current_estimated_band") is not None:
+            out[str(lp["user_id"])]["current"] = float(lp["current_estimated_band"])
+    if lp_ids:
+        for pl in client.table("placement_assessment_results").select("student_id,overall_band").in_("student_id", list(lp_ids)).execute().data or []:
+            if pl.get("overall_band") is not None:
+                out[lp_ids[str(pl["student_id"])]]["entry"] = float(pl["overall_band"])
+    owner = {
+        str(s["id"]): str(s["student_id"])
+        for s in client.table("submissions").select("id,student_id").in_("student_id", student_ids).execute().data or []
+    }
+    graded: Dict[str, List[float]] = {}
+    sub_ids = list(owner)
+    for i in range(0, len(sub_ids), 100):
+        rows = (
+            client.table("assessment_results")
+            .select("submission_id,overall_band,assessor_role,status")
+            .in_("submission_id", sub_ids[i : i + 100])
+            .execute()
+        ).data or []
+        for r in rows:
+            reviewed = r.get("assessor_role") == "TEACHER" or r.get("status") in ("TEACHER_REVIEWED", "TEACHER_OVERRIDDEN", "FINAL")
+            if reviewed and r.get("overall_band") is not None:
+                graded.setdefault(owner[str(r["submission_id"])], []).append(float(r["overall_band"]))
+    for sid, bands in graded.items():
+        out[sid]["current"] = round((sum(bands) / len(bands)) * 2) / 2
+    return out
+
+
 class AcademicIntelligenceEngine:
     def __init__(self, client: Optional[Any] = None):
         self.client = client
@@ -176,6 +213,53 @@ class AcademicIntelligenceEngine:
     # =========================================================================
     # 1. INDIVIDUAL STUDENT PROGRESS PROFILE (RULE 2.1 & 2.4)
     # =========================================================================
+    def _latest_two_band_averages(self, subs_by_student: Dict[str, List[Dict[str, Any]]]) -> tuple:
+        """Class average of each student's latest and second-latest graded submission."""
+        ids = [s["id"] for subs in subs_by_student.values() for s in subs]
+        bands: Dict[str, float] = {}
+        for i in range(0, len(ids), 100):
+            rows = self.client.table("assessment_results").select("submission_id,overall_band").in_("submission_id", ids[i : i + 100]).execute().data or []
+            for r in rows:
+                if r.get("overall_band") is not None:
+                    bands[r["submission_id"]] = float(r["overall_band"])
+        latest: List[float] = []
+        previous: List[float] = []
+        for subs in subs_by_student.values():
+            graded = sorted((s for s in subs if s["id"] in bands), key=lambda s: str(s.get("submitted_at") or ""), reverse=True)
+            if graded:
+                latest.append(bands[graded[0]["id"]])
+            if len(graded) > 1:
+                previous.append(bands[graded[1]["id"]])
+        avg = lambda xs: round(sum(xs) / len(xs), 2) if xs else None  # noqa: E731
+        return avg(latest), avg(previous)
+
+    def _common_weak_skills(self, student_ids: List[str]) -> List[Dict[str, Any]]:
+        """Skills with unresolved recorded mistakes, counted by distinct students in the class."""
+        if not student_ids:
+            return []
+        owners = {r["id"]: r["user_id"] for r in self.client.table("student_profiles").select("id,user_id").in_("user_id", student_ids).execute().data or []}
+        if not owners:
+            return []
+        rows = self.client.table("student_mistakes").select("student_id,skill,mistake_type,resolved").in_("student_id", list(owners)).execute().data or []
+        by_skill: Dict[str, Dict[str, Any]] = {}
+        for r in rows:
+            if r.get("resolved"):
+                continue
+            item = by_skill.setdefault(str(r.get("skill") or "khác"), {"students": set(), "types": {}})
+            item["students"].add(r["student_id"])
+            kind = str(r.get("mistake_type") or "OTHER")
+            item["types"].setdefault(kind, set()).add(r["student_id"])
+        labels = {"RUN_ON_SENTENCE": "Câu nối sai (run-on sentence)", "IELTS Writing Coaching": "Lỗi ngữ pháp và dùng từ trong bài viết"}
+        out = []
+        for skill, item in sorted(by_skill.items(), key=lambda kv: -len(kv[1]["students"]))[:3]:
+            top = max(item["types"], key=lambda k: len(item["types"][k]))
+            out.append({
+                "skill": skill.capitalize(),
+                "issue": labels.get(top, top.replace("_", " ").capitalize()),
+                "affected_ratio": f"{len(item['students'])}/{len(student_ids)} học viên",
+            })
+        return out
+
     def get_student_progress_profile(self, student_id: str) -> Dict[str, Any]:
         """Builds a complete, provenance-tagged Student Progress Profile without fabricating scores."""
         profile_row: Dict[str, Any] = {}
@@ -889,6 +973,9 @@ class AcademicIntelligenceEngine:
                 if a["student_id"] in att_by_student:
                     att_by_student[a["student_id"]].append(a)
 
+        band_map = load_student_band_map(self.client, student_ids)
+        latest_avg, previous_avg = self._latest_two_band_averages(subs_by_student)
+        common_weak_skills = self._common_weak_skills(student_ids)
         roster_analytics: List[Dict[str, Any]] = []
         lagging_students: List[Dict[str, Any]] = []
         missing_submission_students: List[Dict[str, Any]] = []
@@ -898,7 +985,7 @@ class AcademicIntelligenceEngine:
         for idx, sid in enumerate(student_ids):
             sname = profiles_map.get(sid, f"Học viên #{idx + 1}")
             lp = lp_map.get(sid, {})
-            cur_band = float(lp.get("current_estimated_band") or 5.5)
+            cur_band = float(band_map.get(sid, {}).get("current") or lp.get("current_estimated_band") or 0.0)
             tgt_band = float(lp.get("target_overall_band") or 6.5)
             s_subs = subs_by_student.get(sid, [])
             s_att = att_by_student.get(sid, [])
@@ -949,18 +1036,7 @@ class AcademicIntelligenceEngine:
             "enrolled_count": len(student_ids),
             "skills_taught": ["Listening", "Reading", "Writing", "Speaking"],
             "timetable": cls.get("timetable"),
-            "common_weak_skills": [
-                {
-                    "skill": "Writing",
-                    "issue": "Câu chưa hoàn chỉnh (Sentence Fragment) và thiếu dẫn chứng cụ thể trong Body Paragraph 2",
-                    "affected_ratio": f"{max(1, len(student_ids) // 3)}/{max(1, len(student_ids))} học viên",
-                },
-                {
-                    "skill": "Listening",
-                    "issue": "Bẫy tự đính chính thông tin (self-correction distractors) ở Part 1 & Part 3",
-                    "affected_ratio": f"{max(1, len(student_ids) // 4)}/{max(1, len(student_ids))} học viên",
-                },
-            ],
+            "common_weak_skills": common_weak_skills,
             "lagging_students": lagging_students,
             "missing_submissions": missing_submission_students,
             "one_on_one_support_candidates": one_on_one_support,
@@ -974,10 +1050,8 @@ class AcademicIntelligenceEngine:
                 "Bài nghe nhận diện tín hiệu đổi ý Part 3 (Approved Question Bank Q-LIS-101..102).",
             ],
             "week_over_week_comparison": {
-                "previous_week_avg_band": 5.5,
-                "current_week_avg_band": round(
-                    sum(s["current_estimated_band"] for s in roster_analytics) / max(1, len(roster_analytics)), 2
-                ),
+                "previous_week_avg_band": previous_avg,
+                "current_week_avg_band": latest_avg,
                 "submission_rate_trend": "Duy trì ổn định trên 90% ở nhóm học viên chuyên cần.",
             },
             "zim12_separation_enforced": True,

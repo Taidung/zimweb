@@ -10,12 +10,14 @@ Implements end-to-end operational logic for:
 import os
 import uuid
 import hmac
+import secrets
 import hashlib
 import threading
 from urllib.parse import quote
 from datetime import datetime, timezone, timedelta
 from typing import Optional, List, Dict, Any, Literal
 from dotenv import load_dotenv
+from fastapi import HTTPException
 
 load_dotenv(".env.local")
 
@@ -432,9 +434,20 @@ class BusinessOperationsService:
                             for tp in (t_profs.data or []):
                                 teacher_name_map[str(tp["id"])] = tp.get("full_name") or tp.get("display_name") or "Giảng viên ZIM"
 
+                    try:
+                        from .academic_intelligence_engine import load_student_band_map
+                    except ImportError:
+                        from academic_intelligence_engine import load_student_band_map
+                    band_map = load_student_band_map(self.client, fetched_uids)
+                    att_map: Dict[str, List[str]] = {}
+                    if fetched_uids:
+                        for r_at in (self.client.table("attendance_records").select("student_id,status").in_("student_id", fetched_uids).execute().data or []):
+                            att_map.setdefault(str(r_at["student_id"]), []).append(str(r_at.get("status") or ""))
+
                     for p in prof_rows:
                         uid = p["id"]
                         lp = lp_map.get(uid, {})
+                        att = att_map.get(uid, [])
                         assigned_class_id = cm_map.get(uid)
                         cls_row = cls_map.get(str(assigned_class_id or ""), {})
 
@@ -452,7 +465,9 @@ class BusinessOperationsService:
                             "class_code": cls_row.get("code") or "UNASSIGNED",
                             "class_name": cls_row.get("name"),
                             "teacher_name": t_name,
-                            "current_band": lp.get("current_estimated_band"),
+                            "entry_band": band_map.get(uid, {}).get("entry"),
+                            "current_band": band_map.get(uid, {}).get("current"),
+                            "attendance_rate": round(sum(1 for a in att if a in ("PRESENT", "LATE")) / len(att) * 100, 1) if att else None,
                             "target_band": lp.get("target_overall_band", 6.5),
                             "created_at": p.get("created_at")
                         })
@@ -469,18 +484,45 @@ class BusinessOperationsService:
             students.append(sdata)
         return students
 
+    def _create_login(self, email: str, full_name: str) -> tuple:
+        """Creates the Supabase Auth account every profile row depends on. Returns (user id, temporary password)."""
+        if not self.client:
+            return str(uuid.uuid4()), None
+        password = f"Zim{secrets.token_urlsafe(9)}1"
+        try:
+            res = self.client.auth.admin.create_user({
+                "email": email.strip().lower(),
+                "password": password,
+                "email_confirm": True,
+                "user_metadata": {"full_name": full_name},
+            })
+        except Exception as exc:
+            text = str(exc).lower()
+            if "already" in text or "exists" in text:
+                raise HTTPException(status_code=409, detail=f"Email {email} đã có tài khoản.") from exc
+            raise HTTPException(status_code=502, detail="Không tạo được tài khoản đăng nhập. Vui lòng thử lại.") from exc
+        return res.user.id, password
+
+    def _remove_login(self, user_id: str) -> None:
+        """Undo _create_login when a later step fails, so no half-made account is left behind."""
+        if self.client:
+            try:
+                self.client.auth.admin.delete_user(user_id)
+            except Exception as exc:
+                print(f"[BUSINESS_OPS] could not remove incomplete account: {exc}")
+
     def create_student(
         self,
         email: str,
         full_name: str,
         phone_number: Optional[str] = None,
-        initial_band: float = 5.0,
+        initial_band: Optional[float] = None,
         target_band: float = 6.5,
         class_id: Optional[str] = None,
         admin_id: Optional[str] = None
     ) -> Dict[str, Any]:
         """Admin creates a new student record with academic profile and optional class enrollment."""
-        sid = str(uuid.uuid4())
+        sid, temp_password = self._create_login(email, full_name)
         reg = self.register_or_sync_user(
             email=email,
             full_name=full_name,
@@ -508,12 +550,16 @@ class BusinessOperationsService:
             except ImportError:
                 from scheduling_service import ClassSchedulingService
             sched = ClassSchedulingService(self.client)
-            enr_res = sched.enroll_student_in_class_direct(
-                student_id=sid,
-                class_id_or_code=class_id,
-                actor_id=admin_id or "admin",
-                reason="Initial class assignment on student creation",
-            )
+            try:
+                enr_res = sched.enroll_student_in_class_direct(
+                    student_id=sid,
+                    class_id_or_code=class_id,
+                    actor_id=admin_id or "admin",
+                    reason="Initial class assignment on student creation",
+                )
+            except Exception:
+                self._remove_login(sid)
+                raise
             resolved_class_id = enr_res.get("class_id") or class_id
 
         new_student = {
@@ -536,7 +582,7 @@ class BusinessOperationsService:
             entity_id=sid,
             details=new_student
         )
-        return new_student
+        return {**new_student, "temp_password": temp_password}
 
     def get_student_detail(self, student_id: str) -> Dict[str, Any]:
         """Fetches comprehensive student academic profile, submissions, and attendance."""
@@ -719,11 +765,12 @@ class BusinessOperationsService:
         admin_id: Optional[str] = None
     ) -> Dict[str, Any]:
         """Admin creates a new teacher account and assigns classes."""
-        tid = str(uuid.uuid4())
+        tid, temp_password = self._create_login(email, full_name)
         now = datetime.now(timezone.utc)
 
         profile_data = {
             "id": tid,
+            "ielts_overall": ielts_overall,
             "full_name": full_name,
             "display_name": full_name,
             "account_status": "ACTIVE",
@@ -743,6 +790,8 @@ class BusinessOperationsService:
                 }).execute()
             except Exception as e:
                 print(f"[BUSINESS_OPS] create_teacher DB error: {e}")
+                self._remove_login(tid)
+                raise HTTPException(status_code=502, detail="Không lưu được hồ sơ giảng viên. Vui lòng thử lại.") from e
 
         # Assign classes if provided
         if assigned_class_ids and self.client:
@@ -771,7 +820,7 @@ class BusinessOperationsService:
             entity_id=tid,
             details=new_teacher
         )
-        return new_teacher
+        return {**new_teacher, "temp_password": temp_password}
 
     def update_teacher(
         self,

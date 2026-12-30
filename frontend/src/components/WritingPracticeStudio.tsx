@@ -278,7 +278,7 @@ export function WritingPracticeStudio({ onNotify, onPracticeCompleted }: Writing
         task_type: taskType,
         prompt_text: effectivePrompt,
         student_essay: trimmed,
-      });
+      }, { timeoutMs: 60000 });
       setResult(res);
       setHistory((prev) => [
         {

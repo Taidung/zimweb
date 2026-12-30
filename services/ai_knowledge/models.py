@@ -724,7 +724,7 @@ class AdminStudentCreateRequest(BaseModel):
     full_name: str
     phone_number: Optional[str] = None
     phone: Optional[str] = None
-    initial_band: Optional[float] = 5.0
+    initial_band: Optional[float] = None
     target_band: Optional[float] = 6.5
     class_id: Optional[str] = None
 

@@ -20,6 +20,7 @@ import {
   SubmissionHistoryItem,
 } from "@/lib/data-service";
 import { formatStatusLabel } from "@/lib/status-labels";
+import { formatTimetable } from "@/lib/timetable";
 import { apiClient, apiRequest } from "@/lib/api-client";
 import { AppShell } from "@/components/ui/AppShell";
 import { NavGroup } from "@/components/ui/RoleSidebar";
@@ -115,6 +116,7 @@ function StudentWorkspaceContent() {
 
   // Progress Profile, Actionable Recommendations & Live Canonical Classes (Mission 114)
   const [progressProfile, setProgressProfile] = useState<any | null>(null);
+  const [progressLoaded, setProgressLoaded] = useState(false);
   const [actionableRecs, setActionableRecs] = useState<any[]>([]);
   const [availableClasses, setAvailableClasses] = useState<any[]>([]);
   const [updatingRecId, setUpdatingRecId] = useState<string | null>(null);
@@ -155,6 +157,8 @@ function StudentWorkspaceContent() {
       setDegradedError(
         err?.message || "Không thể đồng bộ hồ sơ năng lực từ máy chủ API. Vui lòng thử lại sau."
       );
+    } finally {
+      setProgressLoaded(true);
     }
   };
 
@@ -538,13 +542,13 @@ function StudentWorkspaceContent() {
   return (
       <AppShell
         roleTitle="Student Learning Workspace"
-        roleBadge={`HỌC VIÊN ${student.code}`}
+        roleBadge="HỌC VIÊN"
         groups={sidebarNavGroups}
         activeId={activeTab}
         onSelect={handleSelectTab}
         userName={student.name}
         userEmail={user?.email || "student@zimweb.vn"}
-        avatarLetter={student.code}
+        avatarLetter={(student.name.trim().split(" ").pop()?.[0] || "H").toUpperCase()}
         isConnected={true}
         searchValue={globalSearch}
         onSearchChange={setGlobalSearch}
@@ -587,8 +591,8 @@ function StudentWorkspaceContent() {
               {student.name || user?.fullName || "Học viên"} ({user?.email})
             </span>
             <span className="text-xs font-mono font-semibold text-slate-600 dark:text-slate-300">
-              {student.currentBand != null ? `Band ${student.currentBand}` : "Chưa kiểm tra"}
-              {student.targetBand != null ? ` → ${student.targetBand}` : ""}
+              {!progressLoaded ? "Đang tải…" : student.currentBand != null ? `Band ${student.currentBand}` : "Chưa kiểm tra"}
+              {progressLoaded && student.targetBand != null ? ` → ${student.targetBand}` : ""}
             </span>
           </div>
 
@@ -656,8 +660,8 @@ function StudentWorkspaceContent() {
                     <StatCard
                       key={item.key}
                       title={item.title}
-                      value={hasBand ? `Band ${skBand}` : "Chưa kiểm tra"}
-                      subtitle={hasBand ? `Nguồn: ${provLabel}` : "Cần thêm dữ liệu luyện tập"}
+                      value={hasBand ? `Band ${skBand}` : progressLoaded ? "Chưa kiểm tra" : "Đang tải…"}
+                      subtitle={hasBand ? `Nguồn: ${provLabel}` : progressLoaded ? "Cần thêm dữ liệu luyện tập" : "Đang lấy điểm từ máy chủ"}
                       icon={item.icon}
                       accentColor={item.accent}
                     />
@@ -1338,11 +1342,7 @@ function StudentWorkspaceContent() {
                     {progressProfile?.enrolled_class?.timetable && (
                       <p className="text-[11px] text-purple-800/80 dark:text-purple-300/80 mt-0.5">
                         Lịch học:{" "}
-                        {typeof progressProfile.enrolled_class.timetable === "string"
-                          ? progressProfile.enrolled_class.timetable
-                          : Array.isArray(progressProfile.enrolled_class.timetable?.days)
-                          ? `${progressProfile.enrolled_class.timetable.days.join(" • ")} (${progressProfile.enrolled_class.timetable.time || "19:00–21:00"})`
-                          : "Theo lịch công bố của lớp"}
+                        {formatTimetable(progressProfile.enrolled_class.timetable, "Theo lịch công bố của lớp")}
                       </p>
                     )}
                   </div>

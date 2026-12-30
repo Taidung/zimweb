@@ -6,3 +6,4 @@ fastapi==0.115.12
 uvicorn==0.34.2
 python-dotenv==1.1.1
 supabase==2.34.1
+tokenizers<1  # 1.x drops enable_truncation, which chromadb 1.5.9 needs

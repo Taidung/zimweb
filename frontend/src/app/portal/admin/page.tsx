@@ -44,6 +44,7 @@ import {
   fetchAdminOperationsSummary,
 } from "@/lib/data-service";
 import { formatStatusLabel } from "@/lib/status-labels";
+import { formatTimetable } from "@/lib/timetable";
 import { AppShell } from "@/components/ui/AppShell";
 import { NavGroup } from "@/components/ui/RoleSidebar";
 import { PageHeader } from "@/components/ui/PageHeader";
@@ -576,6 +577,8 @@ function AdminOperationsContent() {
   };
 
   // Stats State
+  const [initialLoaded, setInitialLoaded] = useState(false);
+  const countOrPending = (n: number) => (n > 0 || initialLoaded ? String(n) : "…");
   const [pilotStats, setPilotStats] = useState({
     classesCount: 2,
     studentsCount: 16,
@@ -638,7 +641,7 @@ function AdminOperationsContent() {
 
   // Modals Open State
   const [isAddStudentOpen, setIsAddStudentOpen] = useState(false);
-  const [addStudentForm, setAddStudentForm] = useState({ email: "", fullName: "", targetBand: 6.5, phone: "", classId: "IELTS-5565-A" });
+  const [addStudentForm, setAddStudentForm] = useState({ email: "", fullName: "", targetBand: 6.5, phone: "", classId: "" });
 
   const [isAddTeacherOpen, setIsAddTeacherOpen] = useState(false);
   const [addTeacherForm, setAddTeacherForm] = useState({ email: "", fullName: "", ieltsBand: 8.5, bio: "Giảng viên IELTS ZIM", phone: "" });
@@ -790,7 +793,8 @@ function AdminOperationsContent() {
         setDegradedError(err?.message || "Một số dữ liệu quản trị chưa tải được từ máy chủ API.");
       }
     }
-    loadData();
+    loadAdminOpsSummary();
+    loadData().finally(() => setInitialLoaded(true));
   }, []);
 
   // Filtered Students (combines studentSearch + globalSearch)
@@ -824,18 +828,18 @@ function AdminOperationsContent() {
     try {
       const res = await createAdminStudent(addStudentForm);
       const newStudent = {
-        id: res?.student_id || `std-${Date.now()}`,
+        id: res?.id || res?.student_id || `std-${Date.now()}`,
         code: `X${students.length + 1}`,
         name: addStudentForm.fullName,
-        classCode: addStudentForm.classId,
-        teacher: addStudentForm.classId.includes("A") ? "Thầy Trần Gia Huy" : "Cô Nguyễn Thu Trang",
+        classCode: addStudentForm.classId || "UNASSIGNED",
+        teacher: adminClasses.find((c: any) => c.code === addStudentForm.classId)?.teacher_name || "Chưa phân công",
         placement: null,
         target: addStudentForm.targetBand,
         current: null,
         attendance: "—",
         status: "ACTIVE",
-        examDate: "30/06/2027",
-        progressWeeks: "Tuần 1 / 12",
+        examDate: "—",
+        progressWeeks: "Mới tạo",
         phone: addStudentForm.phone,
       };
       setStudents(prev => [newStudent, ...prev]);
@@ -843,7 +847,7 @@ function AdminOperationsContent() {
         { time: new Date().toLocaleTimeString(), admin: "admin@zimweb.vn", action: "CREATE_STUDENT", target: newStudent.name, reason: `Đăng ký học viên vào lớp ${addStudentForm.classId}` },
         ...prev
       ]);
-      setBannerNotice({ type: "success", text: `Đã khởi tạo thành công học viên ${newStudent.name} (Tặng kèm Voucher WELCOME10 7 ngày)!` });
+      setBannerNotice({ type: "success", text: `Đã tạo học viên ${newStudent.name}.${res?.temp_password ? ` Mật khẩu tạm: ${res.temp_password}` : ""}` });
       setIsAddStudentOpen(false);
     } catch (err: any) {
       setBannerNotice({ type: "error", text: err?.message || "Lỗi tạo học viên mới" });
@@ -949,21 +953,21 @@ function AdminOperationsContent() {
     try {
       const res = await createAdminTeacher(addTeacherForm);
       const newTeacher = {
-        id: res?.teacher_id || `tch-${Date.now()}`,
+        id: res?.id || res?.teacher_id || `tch-${Date.now()}`,
         name: addTeacherForm.fullName,
         email: addTeacherForm.email,
         ieltsBand: addTeacherForm.ieltsBand,
         bio: addTeacherForm.bio,
-        assignedClass: "Lớp Chờ Phân Bổ",
+        assignedClass: "Chưa phân công lớp",
         reviewsCount: 0,
-        attendanceRate: "100%",
+        attendanceRate: "—",
       };
       setTeachersList(prev => [...prev, newTeacher]);
       setAuditLogs(prev => [
         { time: new Date().toLocaleTimeString(), admin: "admin@zimweb.vn", action: "CREATE_TEACHER", target: newTeacher.name, reason: `Thêm giảng viên mới (Band ${addTeacherForm.ieltsBand})` },
         ...prev
       ]);
-      setBannerNotice({ type: "success", text: `Đã thêm giảng viên ${newTeacher.name} thành công!` });
+      setBannerNotice({ type: "success", text: `Đã thêm giảng viên ${newTeacher.name}.${res?.temp_password ? ` Mật khẩu tạm: ${res.temp_password}` : ""}` });
       setIsAddTeacherOpen(false);
     } catch (err: any) {
       setBannerNotice({ type: "error", text: err?.message || "Lỗi thêm giảng viên mới" });
@@ -1229,8 +1233,8 @@ function AdminOperationsContent() {
     {
       groupTitle: "QUẢN LÝ ĐÀO TẠO",
       items: [
-        { id: "students", label: "Học Viên", icon: Users, badge: String(students.length) },
-        { id: "teachers", label: "Đội Ngũ Giảng Viên", icon: GraduationCap, badge: String(teachersList.length) },
+        { id: "students", label: "Học Viên", icon: Users, badge: countOrPending(students.length) },
+        { id: "teachers", label: "Đội Ngũ Giảng Viên", icon: GraduationCap, badge: countOrPending(teachersList.length) },
         { id: "curriculum", label: "Chương Trình & Bài Học", icon: BookOpen },
         { id: "classes", label: "Lớp Học & Sĩ Số (8/8)", icon: Layers, badge: String(adminClasses.length || 2) },
         { id: "scheduling", label: "Thời Khóa Biểu & Xếp Lớp", icon: Calendar, badge: proposals.filter(p => p.status === "PROPOSED").length || undefined, badgeVariant: "amber" },
@@ -1264,7 +1268,7 @@ function AdminOperationsContent() {
       items: [
         { id: "email_verification", label: "Xác Minh Email & SMTP", icon: Mail },
         { id: "audit_logs", label: "Nhật Ký Kiểm Toán (Audit)", icon: FileText },
-        { id: "security_rls", label: "Bảo Mật 61 Bảng RLS", icon: ShieldCheck, badge: "100%", badgeVariant: "emerald" },
+        { id: "security_rls", label: `Bảo Mật ${opsSummary?.rls_tables_total ?? 66} Bảng RLS`, icon: ShieldCheck, badge: "100%", badgeVariant: "emerald" },
       ]
     }
   ];
@@ -1345,34 +1349,35 @@ function AdminOperationsContent() {
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               <StatCard
                 title="Quy Mô Pilot"
-                value={`${students.length} Học Viên`}
-                subtitle="2 Lớp • 8 học viên / lớp (Tối đa)"
+                value={`${countOrPending(students.length)} Học Viên`}
+                subtitle={`${countOrPending(adminClasses.length)} lớp • tối đa 8 học viên / lớp`}
                 icon={Users}
                 accentColor="blue"
-                trend={{ value: "100%", isPositive: true, label: "Lấp đầy chỉ tiêu" }}
               />
               <StatCard
                 title="Đánh Giá 4 Kỹ Năng"
                 value={`${pilotStats.totalSubmissions} Bài Nộp`}
-                subtitle="188 đã thẩm định • 4 vắng có lý do"
+                subtitle="Nghe, Đọc, Viết, Nói trong 12 tuần"
                 icon={FileText}
                 accentColor="emerald"
-                trend={{ value: "100%", isPositive: true, label: "Zero Hallucination" }}
               />
               <StatCard
                 title="Đội Ngũ Giảng Viên"
-                value={`${teachersList.length} Giảng Viên`}
-                subtitle="IELTS 8.5 • 2 Lớp học chuẩn"
+                value={`${countOrPending(teachersList.length)} Giảng Viên`}
+                subtitle="Phụ trách các lớp đang mở"
                 icon={GraduationCap}
                 accentColor="purple"
               />
               <StatCard
                 title="Chuyên Cần Điểm Danh"
-                value={`${pilotStats.totalAttendanceRecords} Tiết`}
-                subtitle="attendance_records Supabase Cloud"
+                value={`${pilotStats.totalAttendanceRecords} Lượt`}
+                subtitle={
+                  opsSummary?.attendance_summary?.total
+                    ? `Có mặt ${(((opsSummary.attendance_summary.present + opsSummary.attendance_summary.late) / opsSummary.attendance_summary.total) * 100).toFixed(1)}% (tính cả đi muộn)`
+                    : "Từ biên bản điểm danh"
+                }
                 icon={Clock}
                 accentColor="amber"
-                trend={{ value: "94.8%", isPositive: true, label: "Tỷ lệ có mặt" }}
               />
             </div>
 
@@ -1398,13 +1403,13 @@ function AdminOperationsContent() {
                     <span className="text-slate-600 dark:text-slate-300 flex items-center gap-1.5">
                       <Calendar className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" /> Lịch học cố định:
                     </span>
-                    <span className="font-semibold text-slate-800 dark:text-slate-100">Thứ Hai • Thứ Tư • Thứ Sáu (19:00–21:00)</span>
+                    <span className="font-semibold text-slate-800 dark:text-slate-100">{formatTimetable(adminClasses.find((c) => c.code === "IELTS-5565-A")?.timetable, "…")}</span>
                   </div>
                   <div className="flex items-center justify-between p-2.5 bg-slate-50 dark:bg-slate-900/60 rounded-xl">
                     <span className="text-slate-600 dark:text-slate-300 flex items-center gap-1.5">
                       <Video className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" /> Phòng Zoom bảo mật:
                     </span>
-                    <span className="font-mono text-[11px] text-purple-700 dark:text-purple-300 font-bold">zoom-zim-5565-a-live</span>
+                    <span className="font-mono text-[11px] text-purple-700 dark:text-purple-300 font-bold">zoom-ielts-5565-a-live</span>
                   </div>
                 </div>
 
@@ -1442,13 +1447,13 @@ function AdminOperationsContent() {
                     <span className="text-slate-600 dark:text-slate-300 flex items-center gap-1.5">
                       <Calendar className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" /> Lịch học cố định:
                     </span>
-                    <span className="font-semibold text-slate-800 dark:text-slate-100">Thứ Ba • Thứ Năm • Chủ Nhật (19:00–21:00)</span>
+                    <span className="font-semibold text-slate-800 dark:text-slate-100">{formatTimetable(adminClasses.find((c) => c.code === "IELTS-5565-B")?.timetable, "…")}</span>
                   </div>
                   <div className="flex items-center justify-between p-2.5 bg-slate-50 dark:bg-slate-900/60 rounded-xl">
                     <span className="text-slate-600 dark:text-slate-300 flex items-center gap-1.5">
                       <Video className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" /> Phòng Zoom bảo mật:
                     </span>
-                    <span className="font-mono text-[11px] text-purple-700 dark:text-purple-300 font-bold">zoom-zim-5565-b-live</span>
+                    <span className="font-mono text-[11px] text-purple-700 dark:text-purple-300 font-bold">zoom-ielts-5565-b-live</span>
                   </div>
                 </div>
 
@@ -1621,7 +1626,7 @@ function AdminOperationsContent() {
                 </div>
                 <h4 className="font-bold text-slate-900 dark:text-slate-50 text-base">Hệ Thống Sẵn Sàng Quét</h4>
                 <p className="text-xs text-slate-500 dark:text-slate-400 max-w-md mx-auto">
-                  Bấm nút &quot;Kích Hoạt Tối Ưu Hóa Ngay&quot; để quét toàn bộ 61 bảng cơ sở dữ liệu Supabase Cloud, đánh giá quy chuẩn sĩ số và chuyên cần.
+                  Bấm nút &quot;Kích Hoạt Tối Ưu Hóa Ngay&quot; để quét cơ sở dữ liệu Supabase Cloud, đánh giá quy chuẩn sĩ số và chuyên cần.
                 </p>
               </div>
             )}
@@ -2195,6 +2200,11 @@ function AdminOperationsContent() {
             />
 
             <div className="space-y-4">
+              {proposals.length === 0 && (
+                <div className="rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 p-6 text-center text-xs text-slate-500 dark:text-slate-400">
+                  Chưa có đề xuất xếp lớp nào đang chờ duyệt. Đề xuất sẽ xuất hiện khi có học viên chưa có lớp.
+                </div>
+              )}
               {proposals.map((prop) => (
                 <div
                   key={prop.id}
@@ -2423,7 +2433,7 @@ function AdminOperationsContent() {
                       <div className="flex items-center justify-between text-slate-600 dark:text-slate-300">
                         <span>Thời khóa biểu:</span>
                         <strong className="text-slate-900 dark:text-slate-50">
-                          {cls.schedule_summary || cls.schedule || "T2-T4-T6 (19:00–21:00)"}
+                          {cls.schedule_summary || cls.schedule || formatTimetable(cls.timetable)}
                         </strong>
                       </div>
                     </div>
@@ -2473,7 +2483,7 @@ function AdminOperationsContent() {
               title="Nhật Ký Viễn Trắc AI & Giám Sát Chi Phí Thời Gian Thực"
               subtitle="Ghi nhận tự động token vào/ra, độ trễ mạng và chi phí ước tính theo từng phiên tương tác AI."
               breadcrumbs={[{ label: "Admin Operations" }, { label: "AI & Tri thức" }, { label: "Viễn trắc AI" }]}
-              badge={<span className="text-xs font-mono bg-purple-50 dark:bg-purple-950/40 text-purple-700 dark:text-purple-300 px-3 py-1 rounded-full border border-purple-200 dark:border-purple-800/80">Model: gemini-3.5-flash</span>}
+              badge={<span className="text-xs font-mono bg-purple-50 dark:bg-purple-950/40 text-purple-700 dark:text-purple-300 px-3 py-1 rounded-full border border-purple-200 dark:border-purple-800/80">Model: gemini-3.5-flash-lite</span>}
             />
 
             <DataTable
@@ -3108,21 +3118,21 @@ function AdminOperationsContent() {
           <div className="space-y-6 animate-in fade-in duration-150">
             <PageHeader
               title="Giám Sát Bảo Mật Row Level Security (RLS) & Supabase Cloud"
-              subtitle={`Kiểm toán bảo mật thời gian thực: ${opsSummary?.rls_tables_enabled ?? 61}/${opsSummary?.rls_tables_total ?? 61} bảng được kích hoạt RLS (100%), ${opsSummary?.rls_policies_total ?? 111} chính sách bảo vệ dữ liệu đa người dùng, ${opsSummary?.storage_buckets_total ?? 4} bucket lưu trữ an toàn.`}
+              subtitle={`Kiểm toán bảo mật thời gian thực: ${opsSummary?.rls_tables_enabled ?? 66}/${opsSummary?.rls_tables_total ?? 66} bảng được kích hoạt RLS (100%), ${opsSummary?.rls_policies_total ?? 131} chính sách bảo vệ dữ liệu đa người dùng, ${opsSummary?.storage_buckets_total ?? 4} bucket lưu trữ an toàn.`}
               breadcrumbs={[{ label: "Admin Operations" }, { label: "Hệ thống" }, { label: "Bảo mật RLS" }]}
             />
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <StatCard
                 title="Độ Phủ RLS"
-                value={`${opsSummary?.rls_tables_enabled ?? 61} / ${opsSummary?.rls_tables_total ?? 61} Tables`}
+                value={`${opsSummary?.rls_tables_enabled ?? 66} / ${opsSummary?.rls_tables_total ?? 66} Tables`}
                 subtitle="100% bảo vệ cấp hàng (Zero leak)"
                 icon={ShieldCheck}
                 accentColor="emerald"
               />
               <StatCard
                 title="Chính Sách RLS"
-                value={`${opsSummary?.rls_policies_total ?? 111} Policies`}
+                value={`${opsSummary?.rls_policies_total ?? 131} Policies`}
                 subtitle="Multi-Tenant RBAC Security"
                 icon={Lock}
                 accentColor="blue"
@@ -3246,7 +3256,7 @@ function AdminOperationsContent() {
 
             {activeTab === "attendance" && (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-                <StatCard title="Tổng Lượt Điểm Danh" value={String(opsSummary?.attendance_summary?.total ?? 0)} subtitle="attendance_records Cloud" icon={Clock} accentColor="blue" />
+                <StatCard title="Tổng Lượt Điểm Danh" value={String(opsSummary?.attendance_summary?.total ?? 0)} subtitle="Tất cả các lớp" icon={Clock} accentColor="blue" />
                 <StatCard title="Có Mặt (PRESENT)" value={String(opsSummary?.attendance_summary?.present ?? 0)} subtitle="Tham gia đủ giờ" icon={CheckCircle} accentColor="emerald" />
                 <StatCard title="Đi Trễ (LATE)" value={String(opsSummary?.attendance_summary?.late ?? 0)} subtitle="Ghi nhận trễ giờ" icon={Clock} accentColor="amber" />
                 <StatCard title="Có Phép (EXCUSED)" value={String(opsSummary?.attendance_summary?.excused ?? 0)} subtitle="Xin phép hợp lệ" icon={FileCheck} accentColor="purple" />
@@ -3279,7 +3289,7 @@ function AdminOperationsContent() {
                       ChromaDB Local Vector Store: 1.061 Chunks (384-dim) • Sẵn sàng
                     </h4>
                     <p className="text-slate-500 dark:text-slate-400">
-                      Dữ liệu chuẩn hóa từ 6 tài liệu IELTS ZIM phục vụ Hybrid RAG (Dense + BM25 + RRF) và kiểm định trích dẫn. Mật độ RLS Cloud hiện tại: {opsSummary?.rls_tables_enabled ?? 61}/{opsSummary?.rls_tables_total ?? 61} bảng.
+                      Dữ liệu chuẩn hóa từ 6 tài liệu IELTS ZIM phục vụ Hybrid RAG (Dense + BM25 + RRF) và kiểm định trích dẫn. Mật độ RLS Cloud hiện tại: {opsSummary?.rls_tables_enabled ?? 66}/{opsSummary?.rls_tables_total ?? 66} bảng.
                     </p>
                   </div>
                 </div>
@@ -3618,9 +3628,10 @@ function AdminOperationsContent() {
                   onChange={(e) => setAddStudentForm({ ...addStudentForm, classId: e.target.value })}
                   className="w-full px-3 py-2 border border-slate-300 dark:border-slate-700 rounded-xl text-xs focus:ring-2 focus:ring-blue-500 focus:outline-hidden"
                 >
+                  <option value="">Chưa xếp lớp</option>
                   {adminClasses.length > 0 ? (
                     adminClasses.map((c: any) => (
-                      <option key={c.id || c.code} value={c.code}>
+                      <option key={c.id || c.code} value={c.code} disabled={(c.enrolled_count ?? 0) >= (c.max_students ?? 8)}>
                         {c.code} ({c.enrolled_count ?? 0}/{c.max_students ?? 8} HV)
                       </option>
                     ))

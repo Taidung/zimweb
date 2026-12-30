@@ -313,7 +313,11 @@ def _generate_writing_llm_coaching(
         "}"
     )
 
+    started = time.monotonic()
     for model_name in LIVE_FREE_TIER_MODEL_CHAIN:
+        # Past this point use the rubric fallback instead of starting another model.
+        if time.monotonic() - started > 12:
+            break
         try:
             resp = client.models.generate_content(
                 model=model_name,
@@ -744,7 +748,11 @@ def _generate_speaking_llm_coaching(
         "}"
     )
 
+    started = time.monotonic()
     for model_name in LIVE_FREE_TIER_MODEL_CHAIN:
+        # Past this point use the rubric fallback instead of starting another model.
+        if time.monotonic() - started > 12:
+            break
         try:
             resp = client.models.generate_content(
                 model=model_name,

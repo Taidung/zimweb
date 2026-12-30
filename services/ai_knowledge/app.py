@@ -1847,6 +1847,16 @@ def api_get_speaking_attempts(current_user: Optional[UserProfile] = Depends(get_
 
 @app.get("/api/v1/admin/usage-logs")
 def get_usage_logs(admin: UserProfile = Depends(require_admin)):
+    # The database keeps history across restarts; memory only covers this process.
+    db_c = getattr(business_ops_service, "client", None)
+    if db_c:
+        try:
+            res = db_c.table("ai_usage_logs").select("*", count="exact").order("created_at", desc=True).limit(50).execute()
+            logs = [{**r, "model": r.get("model_identifier")} for r in (res.data or [])]
+            if logs:
+                return {"count": res.count or len(logs), "logs": logs}
+        except Exception as exc:
+            print(f"[USAGE_LOGS] database read failed: {exc}")
     return {
         "count": len(AI_USAGE_LOGS),
         "logs": AI_USAGE_LOGS[-50:]  # last 50 entries
@@ -2435,7 +2445,7 @@ def submit_post_lesson_quiz(
 # =============================================================================
 
 @app.post("/api/v1/classes", tags=["Class Scheduling"])
-async def create_class_endpoint(
+def create_class_endpoint(
     req: CreateClassRequest,
     current_user: UserProfile = Depends(require_admin)
 ):
@@ -2461,7 +2471,7 @@ async def create_class_endpoint(
 
 
 @app.get("/api/v1/classes/available/{course_id}", tags=["Class Scheduling"])
-async def list_available_classes_endpoint(
+def list_available_classes_endpoint(
     course_id: str,
     include_unpublished: bool = False
 ):
@@ -2470,7 +2480,7 @@ async def list_available_classes_endpoint(
 
 
 @app.post("/api/v1/classes/reserve", tags=["Class Scheduling"])
-async def reserve_seat_endpoint(
+def reserve_seat_endpoint(
     req: ReserveSeatRequest,
     current_user: UserProfile = Depends(get_current_user)
 ):
@@ -2494,7 +2504,7 @@ async def reserve_seat_endpoint(
 
 
 @app.post("/api/v1/classes/confirm-reservation", tags=["Class Scheduling"])
-async def confirm_reservation_endpoint(
+def confirm_reservation_endpoint(
     req: ConfirmReservationRequest,
     current_user: UserProfile = Depends(get_current_user)
 ):
@@ -2530,7 +2540,7 @@ async def confirm_reservation_endpoint(
 
 
 @app.post("/api/v1/classes/waitlist", tags=["Class Scheduling"])
-async def join_waitlist_endpoint(
+def join_waitlist_endpoint(
     req: JoinWaitlistRequest,
     current_user: UserProfile = Depends(require_student)
 ):
@@ -2554,7 +2564,7 @@ async def join_waitlist_endpoint(
 
 
 @app.post("/api/v1/classes/transfer", tags=["Class Scheduling"])
-async def transfer_student_endpoint(
+def transfer_student_endpoint(
     req: TransferStudentRequest,
     current_user: UserProfile = Depends(require_admin)
 ):
@@ -2569,7 +2579,7 @@ async def transfer_student_endpoint(
 
 
 @app.put("/api/v1/classes/{class_id}/schedule", tags=["Class Scheduling"])
-async def update_class_schedule_endpoint(
+def update_class_schedule_endpoint(
     class_id: str,
     req: UpdateClassScheduleRequest,
     current_user: UserProfile = Depends(require_admin)
@@ -2584,7 +2594,7 @@ async def update_class_schedule_endpoint(
 
 
 @app.patch("/api/v1/classes/{class_id}/status", tags=["Class Scheduling"])
-async def set_class_status_endpoint(
+def set_class_status_endpoint(
     class_id: str,
     req: SetClassStatusRequest,
     current_user: UserProfile = Depends(require_admin)
@@ -2599,7 +2609,7 @@ async def set_class_status_endpoint(
 
 
 @app.post("/api/v1/classes/check-conflicts", tags=["Class Scheduling"])
-async def check_conflicts_endpoint(
+def check_conflicts_endpoint(
     req: CheckConflictRequest
 ):
     """Verify whether proposed schedule conflicts with teacher or student existing classes."""
@@ -2620,7 +2630,7 @@ async def check_conflicts_endpoint(
 
 
 @app.post("/api/v1/classes/ai-allocation/recommend", tags=["Class Scheduling"])
-async def generate_allocation_recommendations_endpoint(
+def generate_allocation_recommendations_endpoint(
     req: GenerateAllocationRequest,
     current_user: UserProfile = Depends(require_student)
 ):
@@ -2643,7 +2653,7 @@ async def generate_allocation_recommendations_endpoint(
 
 
 @app.post("/api/v1/classes/ai-allocation/review", tags=["Class Scheduling"])
-async def review_allocation_endpoint(
+def review_allocation_endpoint(
     req: ReviewAllocationRequest,
     current_user: UserProfile = Depends(require_admin)
 ):
@@ -2657,7 +2667,7 @@ async def review_allocation_endpoint(
 
 
 @app.get("/api/v1/classes/ai-allocation/proposals", tags=["Class Scheduling"])
-async def list_proposals_endpoint(
+def list_proposals_endpoint(
     course_id: Optional[str] = None,
     current_user: UserProfile = Depends(require_admin)
 ):
@@ -2671,7 +2681,7 @@ async def list_proposals_endpoint(
 
 # --- 1. Public Authentication & Registration Sync ---
 @app.post("/api/v1/auth/register-sync", response_model=RegisterResponse, tags=["Authentication"])
-async def register_sync_endpoint(req: RegisterRequest):
+def register_sync_endpoint(req: RegisterRequest):
     """
     Public registration synchronization endpoint:
     - Enforces default 'student' role (strictly prevents self-escalation)
@@ -2692,7 +2702,7 @@ async def register_sync_endpoint(req: RegisterRequest):
 
 # --- 2. Admin Student Management CRUD ---
 @app.get("/api/v1/admin/students", tags=["Admin Student Operations"])
-async def list_admin_students_endpoint(
+def list_admin_students_endpoint(
     search: Optional[str] = None,
     class_id: Optional[str] = None,
     status: Optional[str] = None,
@@ -2703,7 +2713,7 @@ async def list_admin_students_endpoint(
 
 
 @app.post("/api/v1/admin/students", tags=["Admin Student Operations"])
-async def create_admin_student_endpoint(
+def create_admin_student_endpoint(
     req: AdminStudentCreateRequest,
     current_user: UserProfile = Depends(require_admin)
 ):
@@ -2712,7 +2722,7 @@ async def create_admin_student_endpoint(
         email=req.email,
         full_name=req.full_name,
         phone_number=req.phone_number or req.phone,
-        initial_band=req.initial_band or 5.0,
+        initial_band=req.initial_band,
         target_band=req.target_band or 6.5,
         class_id=req.class_id,
         admin_id=current_user.id
@@ -2720,7 +2730,7 @@ async def create_admin_student_endpoint(
 
 
 @app.get("/api/v1/admin/students/{student_id}", tags=["Admin Student Operations"])
-async def get_admin_student_detail_endpoint(
+def get_admin_student_detail_endpoint(
     student_id: str,
     current_user: UserProfile = Depends(require_admin)
 ):
@@ -2729,7 +2739,7 @@ async def get_admin_student_detail_endpoint(
 
 
 @app.put("/api/v1/admin/students/{student_id}", tags=["Admin Student Operations"])
-async def update_admin_student_endpoint(
+def update_admin_student_endpoint(
     student_id: str,
     req: AdminStudentUpdateRequest,
     current_user: UserProfile = Depends(require_admin)
@@ -2748,7 +2758,7 @@ async def update_admin_student_endpoint(
 
 
 @app.post("/api/v1/admin/students/{student_id}/class", tags=["Admin Student Operations"])
-async def assign_student_class_endpoint(
+def assign_student_class_endpoint(
     student_id: str,
     req: AdminStudentClassAssignRequest,
     current_user: UserProfile = Depends(require_admin)
@@ -2814,7 +2824,7 @@ class AdminStudentStatusBody(BaseModel):
 
 
 @app.patch("/api/v1/admin/students/{student_id}/status", tags=["Admin Student Operations"])
-async def set_student_status_endpoint(
+def set_student_status_endpoint(
     student_id: str,
     status: Optional[str] = None,
     body: Optional[AdminStudentStatusBody] = None,
@@ -2831,7 +2841,7 @@ async def set_student_status_endpoint(
 
 # --- 3. Admin Teacher Management CRUD ---
 @app.get("/api/v1/admin/teachers", tags=["Admin Teacher Operations"])
-async def list_admin_teachers_endpoint(
+def list_admin_teachers_endpoint(
     current_user: UserProfile = Depends(require_admin)
 ):
     """Admin lists all teachers with credentials and assigned workloads."""
@@ -2839,7 +2849,7 @@ async def list_admin_teachers_endpoint(
 
 
 @app.post("/api/v1/admin/teachers", tags=["Admin Teacher Operations"])
-async def create_admin_teacher_endpoint(
+def create_admin_teacher_endpoint(
     req: AdminTeacherCreateRequest,
     current_user: UserProfile = Depends(require_admin)
 ):
@@ -2855,7 +2865,7 @@ async def create_admin_teacher_endpoint(
 
 
 @app.put("/api/v1/admin/teachers/{teacher_id}", tags=["Admin Teacher Operations"])
-async def update_admin_teacher_endpoint(
+def update_admin_teacher_endpoint(
     teacher_id: str,
     req: AdminTeacherUpdateRequest,
     current_user: UserProfile = Depends(require_admin)
@@ -2873,7 +2883,7 @@ async def update_admin_teacher_endpoint(
 
 # --- 4. Course & Curriculum Management CRUD ---
 @app.post("/api/v1/courses", tags=["Curriculum Management"])
-async def create_course_endpoint(
+def create_course_endpoint(
     req: CourseCreateRequest,
     current_user: UserProfile = Depends(require_admin)
 ):
@@ -2889,7 +2899,7 @@ async def create_course_endpoint(
 
 
 @app.post("/api/v1/lessons", tags=["Curriculum Management"])
-async def create_lesson_endpoint(
+def create_lesson_endpoint(
     req: LessonCreateRequest,
     current_user: UserProfile = Depends(require_admin)
 ):
@@ -2909,7 +2919,7 @@ async def create_lesson_endpoint(
 
 
 @app.delete("/api/v1/lessons/{lesson_id}", tags=["Curriculum Management"])
-async def archive_lesson_endpoint(
+def archive_lesson_endpoint(
     lesson_id: str,
     current_user: UserProfile = Depends(require_admin)
 ):
@@ -2919,7 +2929,7 @@ async def archive_lesson_endpoint(
 
 # --- 5. Question Bank CRUD & AI Proposals ---
 @app.post("/api/v1/admin/questions", tags=["Question Bank Management"])
-async def create_question_endpoint(
+def create_question_endpoint(
     req: QuestionCreateRequest,
     current_user: UserProfile = Depends(require_admin)
 ):
@@ -2941,7 +2951,7 @@ async def create_question_endpoint(
 
 
 @app.post("/api/v1/admin/questions/proposals/generate", tags=["Question Bank Management"])
-async def generate_question_proposal_endpoint(
+def generate_question_proposal_endpoint(
     skill: str,
     topic: str,
     difficulty: str = "MEDIUM",
@@ -2959,7 +2969,7 @@ async def generate_question_proposal_endpoint(
 
 
 @app.post("/api/v1/admin/questions/proposals/review", tags=["Question Bank Management"])
-async def review_question_proposal_endpoint(
+def review_question_proposal_endpoint(
     req: QuestionProposalReviewRequest,
     current_user: UserProfile = Depends(require_admin)
 ):
@@ -2974,7 +2984,7 @@ async def review_question_proposal_endpoint(
 
 # --- 6. Teacher Center Operations ---
 @app.post("/api/v1/teacher/lessons/{lesson_id}/plan", tags=["Teacher Operations"])
-async def save_lesson_plan_endpoint(
+def save_lesson_plan_endpoint(
     lesson_id: str,
     req: TeacherLessonPlanRequest,
     current_user: UserProfile = Depends(require_teacher)
@@ -2993,7 +3003,7 @@ async def save_lesson_plan_endpoint(
 
 
 @app.post("/api/v1/teacher/lessons/{lesson_id}/plan/ai-draft", tags=["Teacher Operations"])
-async def generate_lesson_plan_draft_endpoint(
+def generate_lesson_plan_draft_endpoint(
     lesson_id: str,
     topic: str,
     skill: str = "writing",
@@ -3009,7 +3019,7 @@ async def generate_lesson_plan_draft_endpoint(
 
 
 @app.post("/api/v1/teacher/submissions/{submission_id}/return", tags=["Teacher Operations"])
-async def return_submission_endpoint(
+def return_submission_endpoint(
     submission_id: str,
     req: TeacherSubmissionReturnRequest,
     current_user: UserProfile = Depends(require_teacher)
@@ -3024,7 +3034,7 @@ async def return_submission_endpoint(
 
 
 @app.post("/api/v1/teacher/students/{student_id}/notes", tags=["Teacher Operations"])
-async def add_teacher_student_notes_endpoint(
+def add_teacher_student_notes_endpoint(
     student_id: str,
     req: TeacherStudentNotesRequest,
     current_user: UserProfile = Depends(require_teacher)
@@ -3043,7 +3053,7 @@ async def add_teacher_student_notes_endpoint(
 
 # --- 7. Centralized Operational Optimization ---
 @app.post("/api/v1/optimization/run", response_model=OperationalOptimizationResult, tags=["Operational Optimization"])
-async def run_operational_optimization_endpoint(
+def run_operational_optimization_endpoint(
     current_user: UserProfile = Depends(require_admin)
 ):
     """
@@ -3059,7 +3069,7 @@ async def run_operational_optimization_endpoint(
 
 # --- 8. Teacher-Led Classroom & AI Learning Environment Separation ---
 @app.get("/api/v1/workflow-separation/status", tags=["Workflow Separation"])
-async def get_workflow_separation_status_endpoint():
+def get_workflow_separation_status_endpoint():
     """
     Audits and confirms strict separation between:
     1. Teacher-led Classroom Environment (Teacher Authority, Zoom, materials, homework, grading)
@@ -3201,7 +3211,7 @@ class AdminPaymentSimulationRequest(BaseModel):
 class AdminTestEmailDispatchRequest(BaseModel):
     recipient_email: str = ""
     event_type: str = "PAYMENT_CONFIRMATION"
-    student_name: str = "Nguyễn Xuân Quang (Test Account)"
+    student_name: str = "Học viên kiểm thử"
     order_code: str = "ZIM-TEST-114"
     allow_live_smtp: bool = True
 
@@ -3460,7 +3470,7 @@ def admin_list_email_outbox_endpoint(
 def admin_preview_email_template_endpoint(
     event_type: str = "PAYMENT_CONFIRMATION",
     recipient_email: str = "",
-    student_name: str = "Nguyễn Xuân Quang",
+    student_name: str = "Học viên kiểm thử",
     is_test: bool = True,
     current_user: UserProfile = Depends(require_admin),
 ):
@@ -4158,6 +4168,11 @@ def list_teacher_owned_classes_endpoint(current_user: UserProfile = Depends(requ
                     for ev in ev_rows:
                         eval_map[str(ev["submission_id"])] = ev
 
+            try:
+                from .academic_intelligence_engine import load_student_band_map
+            except ImportError:
+                from academic_intelligence_engine import load_student_band_map
+            band_map = load_student_band_map(db_c, s_ids)
             for c in cls_rows:
                 cid = str(c["id"])
                 code_prefix = "B" if str(c.get("code", "")).endswith("-B") else ("A" if str(c.get("code", "")).endswith("-A") else "HV")
@@ -4174,7 +4189,7 @@ def list_teacher_owned_classes_endpoint(current_user: UserProfile = Depends(requ
                         "id": sid,
                         "name": prof_map.get(sid) or f"Học viên {code_prefix}{idx}",
                         "code": f"{code_prefix}{idx}",
-                        "current": lp.get("current_estimated_band"),
+                        "current": band_map.get(sid, {}).get("current"),
                         "target": lp.get("target_overall_band", 6.5),
                         "weekStatus": ui_status,
                         "submissionId": sb.get("id") if sb else None,
@@ -4279,13 +4294,13 @@ def teacher_grade_submission_endpoint(
 
 @app.get("/api/v1/admin/operations/summary", tags=["Admin Operations"])
 def admin_operations_summary_endpoint(current_user: UserProfile = Depends(require_admin)):
-    """Aggregates live placement attempts, attendance summary, interventions, and 61-table RLS audit."""
+    """Aggregates live placement attempts, attendance summary, interventions, and RLS totals (from supabase/migrations)."""
     db_c = getattr(business_ops_service, "client", None)
     snap = _hydrate_admin_ops_snapshot()
     summary: Dict[str, Any] = {
-        "rls_tables_total": 61,
-        "rls_tables_enabled": 61,
-        "rls_policies_total": 111,
+        "rls_tables_total": 66,
+        "rls_tables_enabled": 66,
+        "rls_policies_total": 131,
         "storage_buckets_total": 4,
         "placements": [],
         "attendance_summary": {"total": 0, "present": 0, "late": 0, "absent": 0, "excused": 0},

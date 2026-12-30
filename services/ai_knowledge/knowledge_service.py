@@ -338,7 +338,9 @@ def get_gemini_client() -> genai.Client:
     api_key = os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY")
     if not api_key:
         raise RuntimeError("GEMINI_API_KEY is not configured")
-    return genai.Client(api_key=api_key)
+    # Without a limit a slow Gemini reply hangs the request; callers fall back on timeout.
+    timeout_ms = int(os.getenv("GEMINI_TIMEOUT_MS", "20000") or 20000)
+    return genai.Client(api_key=api_key, http_options={"timeout": timeout_ms})
 
 
 def verify_embedding_model(client: genai.Client, model: str) -> dict:

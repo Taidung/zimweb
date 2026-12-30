@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from "react";
 import AuthGuard from "@/components/AuthGuard";
 import { useAuth } from "@/context/AuthContext";
+import { formatTimetable } from "@/lib/timetable";
 import {
   fetchTeacherClassesData,
   fetchTeacherClassIntelligence,
@@ -144,6 +145,7 @@ function TeacherWorkspaceContent() {
   const [newNoteContent, setNewNoteContent] = useState("");
   const [newNotePlan, setNewNotePlan] = useState("");
   const [isAddingNote, setIsAddingNote] = useState(false);
+  const [intelLoaded, setIntelLoaded] = useState(false);
 
   // Attendance state (per-session + Excused absence support)
   const [selectedSession, setSelectedSession] = useState<number>(1);
@@ -216,6 +218,8 @@ function TeacherWorkspaceContent() {
       }
     } catch (err) {
       console.warn("[TEACHER] Intel load warning:", err);
+    } finally {
+      setIntelLoaded(true);
     }
   };
 
@@ -294,6 +298,7 @@ function TeacherWorkspaceContent() {
       };
     });
 
+  const pendingReviewCount = rawSubmissionsQueue.filter((s) => s.weekStatus !== "REVIEWED").length;
   const currentSubmissionsQueue = rawSubmissionsQueue.filter((item) => {
     const q = globalSearch.trim().toLowerCase();
     if (!q) return true;
@@ -506,7 +511,7 @@ function TeacherWorkspaceContent() {
     {
       groupTitle: "GIẢNG DẠY & CHẤM ĐIỂM",
       items: [
-        { id: "grading_queue", label: "Hàng Đợi Chấm Bài Lớp Học", icon: Edit3, badge: currentSubmissionsQueue.length, badgeVariant: "amber" },
+        { id: "grading_queue", label: "Hàng Đợi Chấm Bài Lớp Học", icon: Edit3, badge: pendingReviewCount, badgeVariant: "amber" },
         { id: "roster", label: "Danh Sách Học Viên", icon: Users, badge: String(currentClass.students.length) },
         { id: "attendance", label: "Điểm Danh Chuyên Cần", icon: Clock },
         { id: "interventions", label: "Can Thiệp Sư Phạm", icon: Award, badge: String(interventionsList.length) },
@@ -602,9 +607,7 @@ function TeacherWorkspaceContent() {
               <Calendar className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
               {(() => {
                 const tt = currentClass.timetable;
-                if (typeof tt === "string" && tt.trim()) return tt;
-                if (tt && Array.isArray(tt.days)) return `${tt.days.join(" - ")} (${tt.time || "19:00 - 21:00"})`;
-                return "Theo lịch khai giảng lớp";
+                return formatTimetable(tt, "Theo lịch khai giảng lớp");
               })()}
             </span>
             <span className="hidden sm:inline">•</span>
@@ -624,7 +627,7 @@ function TeacherWorkspaceContent() {
               title={`Hàng Đợi Chấm Bài & Phê Duyệt AI — ${currentClass.name}`}
               subtitle="Quy trình thẩm định song song: AI phân tích sơ bộ 4 tiêu chí IELTS. Giảng viên giữ quyền tối cao phê duyệt hoặc yêu cầu học viên sửa lại."
               breadcrumbs={[{ label: "Teacher Center" }, { label: "Hàng đợi chấm bài" }]}
-              badge={<span className="text-xs font-mono font-bold px-2.5 py-0.5 rounded-full bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800/80">{currentSubmissionsQueue.length} Bài Chờ Thẩm Định</span>}
+              badge={<span className="text-xs font-mono font-bold px-2.5 py-0.5 rounded-full bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800/80">{pendingReviewCount} Bài Chờ Thẩm Định</span>}
             />
 
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
@@ -633,7 +636,7 @@ function TeacherWorkspaceContent() {
                 <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
                   <h3 className="text-sm font-bold text-slate-900 dark:text-slate-50 flex items-center gap-2">
                     <Edit3 className="w-4 h-4 text-blue-600 dark:text-blue-400" />
-                    Danh Sách Chờ Thẩm Định ({currentSubmissionsQueue.length})
+                    Bài Nộp Của Lớp ({currentSubmissionsQueue.length})
                   </h3>
                   <span className="text-[11px] font-mono text-slate-400 dark:text-slate-400">{currentClass.code}</span>
                 </div>
@@ -1209,28 +1212,28 @@ function TeacherWorkspaceContent() {
                 {
                   label: "Tiến Độ Đúng Mục Tiêu",
                   count: onTrack.length,
-                  highlightStudent: onTrack[0]?.student_name || "Đang tích lũy dữ liệu",
+                  highlightStudent: onTrack[0]?.student_name || (intelLoaded ? "Đang tích lũy dữ liệu" : "Đang tải…"),
                   note: onTrack[0] ? `Band ${onTrack[0].current_estimated_band} • Chuyên cần ${onTrack[0].attendance_rate_percent}%` : "Chưa có học viên đạt mốc ổn định",
                   tone: "emerald",
                 },
                 {
                   label: "Cần Đốc Thúc Chuyên Cần",
                   count: lowAtt.length,
-                  highlightStudent: lowAtt[0]?.student_name || "Không có cảnh báo",
+                  highlightStudent: lowAtt[0]?.student_name || (intelLoaded ? "Không có cảnh báo" : "Đang tải…"),
                   note: lowAtt[0] ? `Chuyên cần ${lowAtt[0].attendance_rate_percent}% (< 88%)` : "Chuyên cần cả lớp đang đạt mức tốt",
                   tone: "amber",
                 },
                 {
                   label: "Chưa Hoàn Tất Bài Nộp",
                   count: missingSubs.length,
-                  highlightStudent: missingSubs[0]?.student_name || "Đủ 100% bài nộp",
+                  highlightStudent: missingSubs[0]?.student_name || (intelLoaded ? "Đủ 100% bài nộp" : "Đang tải…"),
                   note: missingSubs[0] ? "Chưa có bài nộp mới trên hệ thống" : "Toàn bộ học viên đã nộp bài theo dõi",
                   tone: "rose",
                 },
                 {
                   label: "Cần Hỗ Trợ 1-1 Khoảng Cách Band",
                   count: lagging.length,
-                  highlightStudent: lagging[0]?.student_name || "Không có trường hợp tụt nhịp",
+                  highlightStudent: lagging[0]?.student_name || (intelLoaded ? "Không có trường hợp tụt nhịp" : "Đang tải…"),
                   note: lagging[0] ? `Còn cách mục tiêu ${lagging[0].band_gap} band` : "Khoảng cách Band cả lớp trong tầm kiểm soát",
                   tone: "blue",
                 },
@@ -1458,7 +1461,7 @@ function TeacherWorkspaceContent() {
               />
               <StatCard
                 title="Bài Chờ Chấm"
-                value={`${currentSubmissionsQueue.filter((s) => s.weekStatus !== "REVIEWED").length} / ${currentSubmissionsQueue.length} Bài`}
+                value={`${pendingReviewCount} / ${rawSubmissionsQueue.length} Bài`}
                 subtitle="AI đã sơ thẩm định"
                 icon={Edit3}
                 accentColor="amber"
@@ -1468,7 +1471,7 @@ function TeacherWorkspaceContent() {
                 value={
                   classIntelligence?.week_over_week_comparison?.current_week_avg_band != null
                     ? `Band ${classIntelligence.week_over_week_comparison.current_week_avg_band}`
-                    : "Đang cập nhật"
+                    : intelLoaded ? "Chưa có dữ liệu" : "…"
                 }
                 subtitle="Từ dữ liệu bài nộp & hồ sơ"
                 icon={Clock}
@@ -1476,7 +1479,7 @@ function TeacherWorkspaceContent() {
               />
               <StatCard
                 title="Can Thiệp Sư Phạm"
-                value={`${interventionsList.length} Lần`}
+                value={intelLoaded ? `${interventionsList.length} Lần` : "…"}
                 subtitle="Đã ghi nhận theo lớp"
                 icon={Award}
                 accentColor="purple"

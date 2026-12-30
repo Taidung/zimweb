@@ -357,7 +357,7 @@ export function SpeakingPracticeStudio({ onNotify, onPracticeCompleted }: Speaki
           audio_mime_type: payload.audioMime,
           duration_seconds: payload.durationSeconds,
         },
-        { timeoutMs: 45000 }
+        { timeoutMs: 60000 }
       );
       const criteria = res?.criteria_scores || {};
       const speechDetected = res?.speech_detected !== false;

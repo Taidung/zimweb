@@ -91,7 +91,7 @@ export function AdminManualSchedulePanel({
             >
               {students.map((st) => (
                 <option key={st.id} value={st.id}>
-                  {st.name} ({st.class_code || st.assigned_class || "Chưa xếp lớp"})
+                  {st.name} ({(st.classCode !== "UNASSIGNED" && st.classCode) || st.class_code || st.assigned_class || "Chưa xếp lớp"})
                 </option>
               ))}
             </select>

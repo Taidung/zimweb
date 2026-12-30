@@ -48,6 +48,16 @@ const EXACT_STATUS_LABELS: Record<string, string> = {
   OBJECTIVE_KEY: "Đáp án chuẩn",
   AI_ESTIMATED: "AI ước tính",
   TEACHER_GRADED: "Giảng viên chấm",
+  TEACHER_REVIEWED: "Giảng viên đã duyệt",
+  TEACHER_OVERRIDDEN: "Giảng viên đã sửa điểm",
+  REVISION_REQUESTED: "Yêu cầu làm lại",
+  PUBLISHED: "Đang mở",
+  ARCHIVED: "Đã lưu trữ",
+  QUEUED: "Đang chờ gửi",
+  SENT: "Đã gửi",
+  FAILED: "Thất bại",
+  SUCCESS: "Thành công",
+  FALLBACK: "Chấm theo quy tắc",
   PLACEMENT_DIAGNOSTIC: "Kiểm tra đầu vào",
 };
 

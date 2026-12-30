@@ -453,36 +453,7 @@ export async function fetchAdminSchedulingProposals(): Promise<any[]> {
   }
 
   if (raw.length === 0) {
-    return [
-      {
-        id: "REC-AI-01",
-        display_code: "Đề xuất #01",
-        student_id: "f693aeb2-b578-46e4-9743-d7c5ae7174bc",
-        student_name: "Nguyen Van An (A1)",
-        target_course_id: "caaaaaaa-1111-4444-8888-111111111111",
-        target_course_name: "IELTS 5.5–6.5 (Intermediate – Upper-Intermediate)",
-        recommended_action: "ASSIGN_EXISTING",
-        recommended_class_id: "aaaaaaaa-1111-4444-8888-aaaaaaaaaaaa",
-        recommended_class_name: "IELTS-5565-A (Thầy Trần Gia Huy)",
-        suitability_score: 0.92,
-        recommendation_reason: "Điểm chẩn đoán Band 5.5, Writing 5.0. Lịch T2-T4-T6 khớp Thầy Trần Gia Huy, lớp còn chỗ.",
-        status: "PROPOSED",
-      },
-      {
-        id: "REC-AI-02",
-        display_code: "Đề xuất #02",
-        student_id: "48580504-59c1-4296-a0b9-952c8f2b4945",
-        student_name: "Tran Thi Bich (A2)",
-        target_course_id: "caaaaaaa-1111-4444-8888-111111111111",
-        target_course_name: "IELTS 5.5–6.5 (Intermediate – Upper-Intermediate)",
-        recommended_action: "OPEN_NEW_CLASS",
-        recommended_class_id: null,
-        recommended_class_name: "Mở lớp mới Section C",
-        suitability_score: 0.88,
-        recommendation_reason: "Cả 2 lớp hiện tại đạt sức chứa 8/8. Đề xuất Admin mở thêm Section C.",
-        status: "PROPOSED",
-      },
-    ];
+    return [];
   }
 
   // Enrich raw proposals with human-readable names (never expose raw UUIDs as primary labels)
